@@ -2,13 +2,16 @@
 <html lang="en">
 <head>
     <meta property="og:title" content="Minh To | AI Researcher">
-    <meta property="og:description" content="PhD Candidate in Medical Imaging at UBC">
+    <meta property="og:description" content="Postdoctoral researcher in multimodal AI, medical imaging, and robust machine learning.">
     <meta property="og:image" content="figures/profiles/profile.jpeg">
     <meta property="og:url" content="https://minhto2802.github.io/">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description"
-          content="Minh Nguyen Nhat To – PhD Candidate in AI for Medical Imaging at UBC. Research in ultrasound, prostate cancer, robustness, and deep learning, fairness.">
+          content="Minh Nguyen Nhat To is a postdoctoral researcher at Mila and McGill working on multimodal AI, medical imaging, agentic systems, and robust machine learning.">
+    <meta name="theme-color" content="#0f766e">
+    <link rel="canonical" href="https://minhto2802.github.io/">
+    <link rel="icon" href="figures/profiles/profile.jpeg" type="image/jpeg">
     <title>Minh (Nguyen Nhat) To</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 
@@ -27,17 +30,27 @@
     </script>
     <style>
         :root {
-            --bg-color: #fff;
-            --text-color: #444;
-            --heading-color: #333;
-            --link-color: #e67e22;
+            --bg-color: #f8fafc;
+            --surface-color: #fff;
+            --text-color: #334155;
+            --heading-color: #0f172a;
+            --muted-color: #64748b;
+            --link-color: #0f766e;
+            --link-hover: #115e59;
+            --border-color: #e2e8f0;
+            --accent-soft: #ccfbf1;
         }
 
         body.dark {
-            --bg-color: rgb(18, 18, 18);
-            --text-color: #ddd;
-            --heading-color: #fff;
-            --link-color: #ffa94d;
+            --bg-color: #0b1120;
+            --surface-color: #111827;
+            --text-color: #cbd5e1;
+            --heading-color: #f8fafc;
+            --muted-color: #94a3b8;
+            --link-color: #5eead4;
+            --link-hover: #99f6e4;
+            --border-color: #273449;
+            --accent-soft: #134e4a;
         }
 
         html {
@@ -46,11 +59,11 @@
 
         body {
             background-color: var(--bg-color);
-            font-family: 'Helvetica Neue', sans-serif;
-            max-width: 900px;
-            margin: 60px auto;
-            padding: 0 20px;
-            line-height: 1.6;
+            font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            max-width: 1040px;
+            margin: 84px auto 0;
+            padding: 0 24px 48px;
+            line-height: 1.65;
             color: var(--text-color);
             transition: background-color 0.4s ease, color 0.4s ease;
         }
@@ -59,19 +72,39 @@
             color: var(--heading-color);
         }
 
+        section, [id] {
+            scroll-margin-top: 92px;
+        }
+
+        .skip-link {
+            position: fixed;
+            left: 1rem;
+            top: -4rem;
+            z-index: 2000;
+            background: var(--heading-color);
+            color: var(--bg-color);
+            padding: 0.6rem 0.9rem;
+            border-radius: 0.5rem;
+        }
+
+        .skip-link:focus {
+            top: 1rem;
+        }
+
         .navbar {
             position: fixed;
             top: 0;
             left: 0;
             right: 0;
-            background: var(--bg-color);
-            border-bottom: 1px solid #eee;
+            background: color-mix(in srgb, var(--bg-color) 90%, transparent);
+            border-bottom: 1px solid var(--border-color);
             padding: 0.6rem 0;
             z-index: 1000;
+            backdrop-filter: blur(14px);
         }
 
         .nav-container {
-            max-width: 900px;
+            max-width: 1040px;
             margin: 0 auto;
             display: flex;
             justify-content: space-between;
@@ -83,6 +116,7 @@
             font-weight: bold;
             font-size: 1.1rem;
             color: var(--link-color);
+            letter-spacing: -0.02em;
         }
 
         .nav-links {
@@ -98,7 +132,7 @@
 
         .nav-links a:hover {
             color: var(--link-color);
-            text-decoration: underline;
+            text-decoration: none;
         }
 
         .dark-toggle {
@@ -110,16 +144,21 @@
 
         .container {
             display: flex;
-            align-items: flex-start;
-            gap: 30px;
+            align-items: center;
+            gap: 48px;
+            padding: 2rem;
+            background: var(--surface-color);
+            border: 1px solid var(--border-color);
+            border-radius: 24px;
+            box-shadow: 0 18px 50px rgba(15, 23, 42, 0.07);
         }
 
         .photo img {
-            width: 220px;
-            height: 400px;
+            width: 245px;
+            height: 360px;
             object-fit: cover;
-            border-radius: 12px;
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            border-radius: 18px;
+            box-shadow: 0 12px 30px rgba(15, 23, 42, 0.16);
         }
 
         .content {
@@ -128,14 +167,16 @@
         }
 
         h1 {
-            font-size: 2em;
-            margin-bottom: 0;
-            color: #333;
+            font-size: clamp(2.2rem, 5vw, 3.5rem);
+            line-height: 1.05;
+            letter-spacing: -0.045em;
+            margin: 0 0 0.6rem;
+            color: var(--heading-color);
         }
 
         h2 {
-            font-size: 1.6rem;
-            border-bottom: 1px solid #ddd;
+            font-size: 1.55rem;
+            border-bottom: 1px solid var(--border-color);
             margin-bottom: 1rem;
             padding-bottom: 0.3rem;
             display: flex;
@@ -145,16 +186,37 @@
 
         .section-icon {
             font-size: 1.3rem;
-            color: #e67e22;
+            color: var(--link-color);
         }
 
         a {
-            color: #e67e22;
+            color: var(--link-color);
             text-decoration: none;
         }
 
         a:hover {
+            color: var(--link-hover);
             text-decoration: underline;
+        }
+
+        a:focus-visible, button:focus-visible, [tabindex]:focus-visible {
+            outline: 3px solid var(--link-color);
+            outline-offset: 3px;
+            border-radius: 4px;
+        }
+
+        .eyebrow {
+            color: var(--link-color);
+            font-size: 0.82rem;
+            font-weight: 800;
+            letter-spacing: 0.12em;
+            margin: 0 0 0.75rem;
+            text-transform: uppercase;
+        }
+
+        .lead {
+            font-size: 1.08rem;
+            margin-top: 0;
         }
 
         .icons {
@@ -163,20 +225,23 @@
 
         .icons a {
             margin-right: 10px;
-            color: #444;
-            font-size: 1.5rem;
-            display: inline-block;
-            width: 36px;
-            height: 36px;
-            line-height: 36px;
+            color: var(--heading-color);
+            font-size: 1.25rem;
+            display: inline-flex;
+            width: 40px;
+            height: 40px;
+            align-items: center;
+            justify-content: center;
             text-align: center;
-            background-color: #eee;
-            border-radius: 5px;
+            background-color: var(--bg-color);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
             transition: background-color 0.3s;
         }
 
         .icons a:hover {
-            background-color: #ccc;
+            background-color: var(--accent-soft);
+            text-decoration: none;
         }
 
         .section {
@@ -187,7 +252,11 @@
             display: flex;
             justify-content: space-between;
             align-items: flex-start;
-            margin-bottom: 1.2rem;
+            margin-bottom: 0.9rem;
+            padding: 1rem 1.1rem;
+            background: var(--surface-color);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
         }
 
         .item-left {
@@ -198,7 +267,7 @@
         .item-right {
             white-space: nowrap;
             text-align: right;
-            color: #888;
+            color: var(--muted-color);
             font-size: 0.9rem;
             min-width: 120px;
         }
@@ -211,7 +280,17 @@
             display: flex;
             align-items: flex-start;
             gap: 2rem;
-            margin-bottom: 3rem;
+            margin-bottom: 1.25rem;
+            padding: 1.35rem;
+            background: var(--surface-color);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .pub-entry:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 28px rgba(15, 23, 42, 0.08);
         }
 
         .pub-text {
@@ -233,9 +312,8 @@
         }
 
         .pub-image img:hover {
-            transform: scale(2.2);
-            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
-            z-index: 2;
+            transform: scale(1.02);
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.16);
         }
 
         @media (max-width: 768px) {
@@ -252,25 +330,25 @@
 
         .pub-authors {
             font-size: 0.95rem;
-            color: #555;
+            color: var(--text-color);
             margin-bottom: 0.3rem;
         }
 
         .pub-venue {
             font-style: italic;
             font-size: 0.95rem;
-            color: #444;
+            color: var(--text-color);
         }
 
         .pub-meta {
             font-size: 0.9rem;
-            color: #777;
+            color: var(--muted-color);
             margin-top: 0.3rem;
         }
 
         .pub-links a {
             font-weight: bold;
-            color: #e67e22;
+            color: var(--link-color);
             margin-right: 1rem;
             text-decoration: none;
         }
@@ -286,14 +364,49 @@
         }
 
         @media (max-width: 768px) {
+            body {
+                margin-top: 72px;
+                padding: 0 16px 36px;
+            }
+
+            .navbar {
+                position: absolute;
+            }
+
+            .nav-container {
+                align-items: flex-start;
+            }
+
+            .nav-name {
+                display: none;
+            }
+
+            .nav-links {
+                gap: 0.7rem;
+                max-width: calc(100vw - 72px);
+                overflow-x: auto;
+                padding-bottom: 0.35rem;
+            }
+
+            .dark-toggle {
+                margin-left: auto;
+            }
+
+            .nav-links a {
+                white-space: nowrap;
+            }
+
             .container {
                 flex-direction: column;
                 align-items: center;
                 text-align: center;
+                gap: 22px;
+                padding: 1.25rem;
             }
 
             .pub-entry {
                 flex-direction: column;
+                gap: 1rem;
             }
 
             .item {
@@ -308,11 +421,21 @@
 
             .pub-image {
                 max-width: 100%;
+                min-width: 0;
+            }
+
+            .photo img {
+                width: min(100%, 260px);
+                height: 300px;
+            }
+
+            .content {
+                text-align: left;
             }
         }
 
         .red-link {
-            color: black;
+            color: var(--heading-color);
             font-weight: 500;
             text-decoration: none;
         }
@@ -322,7 +445,7 @@
         }
 
         .blue-link {
-            color: black;
+            color: var(--heading-color);
             font-weight: 500;
             text-decoration: none;
         }
@@ -343,15 +466,15 @@
             display: inline-flex;
             align-items: center;
             gap: 8px;
-            background-color: #eee;
-            color: #333;
+            background-color: var(--link-color);
+            color: white;
             padding: 0.4rem 0.8rem;
             border-radius: 6px;
             font-weight: 500;
             font-size: 0.95rem;
             text-decoration: none;
             transition: background-color 0.3s ease;
-            margin-left: 10px;
+            margin: 1rem 0 0;
         }
 
         .cv-btn i {
@@ -359,8 +482,30 @@
         }
 
         .cv-btn:hover {
-            background-color: #ccc;
+            background-color: var(--link-hover);
+            color: white;
             text-decoration: none;
+        }
+
+        footer {
+            color: var(--muted-color);
+            font-size: 0.88rem;
+            margin-top: 3rem;
+            padding-top: 1.25rem;
+            text-align: center;
+            border-top: 1px solid var(--border-color);
+        }
+
+        footer img {
+            margin-top: 0.5rem;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                scroll-behavior: auto !important;
+                transition-duration: 0.01ms !important;
+            }
         }
 
         @keyframes fadeIn {
@@ -380,8 +525,9 @@
     </style>
 </head>
 <body id="about">
+<a class="skip-link" href="#main-content">Skip to content</a>
 
-<nav class="navbar">
+<nav class="navbar" aria-label="Primary navigation">
     <div class="nav-container">
         <div class="nav-name">Minh To</div>
         <div class="nav-links">
@@ -392,53 +538,88 @@
             <a href="#skills">Skills</a>
         </div>
         <!--        <i class="fas fa-moon dark-toggle" onclick="toggleDarkMode()" title="Toggle dark mode"></i>-->
-        <i id="themeToggle" class="fas fa-moon dark-toggle" onclick="toggleDarkMode()" title="Toggle dark mode"></i>
+        <i id="themeToggle" class="fas fa-moon dark-toggle" onclick="toggleDarkMode()" title="Toggle dark mode"
+           role="button" tabindex="0" aria-label="Toggle dark mode"></i>
 
     </div>
 </nav>
 
+<main id="main-content">
 <div class="container">
     <div class="photo">
         <img src="figures/profiles/profile.jpeg" alt="Minh To" loading="lazy">
     </div>
     <div class="content">
         <h1>Minh (Nguyen Nhat) To</h1>
-        <h2>PhD Candidate in Electrical and Computer Engineering at UBC</h2>
+        <p class="eyebrow">Postdoctoral Researcher · Mila & McGill University</p>
 
-        <p>
-            I am a PhD Candidate at the <a href="https://www.ubc.ca/" class="blue-link" target="_blank">University of
-            British Columbia</a>
-            supervised by
-            <a href="https://www.cs.queensu.ca/people/Parvin/Mousavi">Parvin Mousavi</a> and
-            <a href="https://people.ece.ubc.ca/purang/">Purang Abolmaesumi</a>. My research focuses on developing
-            robust machine learning models for medical imaging, especially in ultrasound and MRI. Previously, I
-            completed
-            my MSc in computer science at Sejong University under
-            <a href="https://www.kwaklab.net/PI.html">Jin Tae Kwak</a>, and my BSc at Vietnam National University.
+        <p class="lead">
+            I develop privacy-preserving multimodal AI systems for clinical reasoning, with a focus on local MLLMs,
+            agentic RAG, medical imaging, and robust machine learning under distribution shift.
         </p>
 
         <p>
-            I interned at the <a href="https://vectorinstitute.ai/" class="red-link" target="_blank">Vector
-            Institute</a>
-            under
-            <a href="https://www.cs.toronto.edu/~rahulgk/">Rahul G. Krishnan</a>, and have research
-            experience across institutions in Canada, Korea, and Vietnam.
+            I completed my PhD in Electrical and Computer Engineering at the
+            <a href="https://www.ubc.ca/" class="blue-link" target="_blank" rel="noopener">University of British Columbia</a>
+            in January 2026. My current research at Mila and McGill explores patient-specific context grounding,
+            multi-agent visual reasoning, and trustworthy prediction from brain MRI and clinical data.
         </p>
 
         <div class="icons">
-            <a href="mailto:tnnhatminh@gmail.com" title="Email"><i class="fas fa-envelope"></i></a>
-            <a href="https://scholar.google.ca/citations?user=-oSQmxwAAAAJ" title="Google Scholar"><i
+            <a href="mailto:tnnhatminh@gmail.com" title="Email" aria-label="Email"><i class="fas fa-envelope"></i></a>
+            <a href="https://scholar.google.ca/citations?user=-oSQmxwAAAAJ" title="Google Scholar"
+               aria-label="Google Scholar"><i
                     class="fas fa-graduation-cap"></i></a>
-            <a href="https://github.com/minhto2802" title="GitHub"><i class="fab fa-github"></i></a>
-            <a href="https://www.linkedin.com/in/minhto2802/" title="LinkedIn"><i class="fab fa-linkedin"></i></a>
-            <a href="files/minh_cv.pdf" download title="Download CV"><i class="fa-solid fa-download"></i></a>
+            <a href="https://github.com/minhto2802" title="GitHub" aria-label="GitHub"><i class="fab fa-github"></i></a>
+            <a href="https://www.linkedin.com/in/minhto2802/" title="LinkedIn" aria-label="LinkedIn"><i class="fab fa-linkedin"></i></a>
         </div>
+        <a class="cv-btn" href="files/minh_cv.pdf" download>
+            <i class="fa-solid fa-download" aria-hidden="true"></i> Download CV
+        </a>
     </div>
 </div>
 
 <div class="pub-section" id="publications">
     <h2><i class="fa-solid fa-file-lines section-icon"></i> Publications</h2>
-    <p><i>Some of my publications are listed here.</i></p>
+    <p><i>Selected peer-reviewed publications and accepted work.</i></p>
+
+    <div class="pub-entry">
+        <div class="pub-text">
+            <div class="pub-title">Shift happens: a fairness-oriented framework for medical classification under hidden bias</div>
+            <div class="pub-authors">
+                <strong>Minh Nguyen Nhat To</strong>, Diane Kim, Mohamed Harmanani, Paul F. R. Wilson, Fahimeh Fooladgar,
+                Samira Sojoudi, et al.
+            </div>
+            <div class="pub-venue">International Journal of Computer Assisted Radiology and Surgery (IJCARS), 2026</div>
+            <div class="pub-meta">DPE-Former improves worst-group accuracy across ultrasound, dermoscopy, and clinical tabular data.</div>
+            <div class="pub-links">
+                <a href="https://doi.org/10.1007/s11548-026-03624-0" target="_blank" rel="noopener">Paper</a>
+                <a href="https://github.com/minhto2802/prototypical-ensemble-med" target="_blank" rel="noopener">Code</a>
+            </div>
+        </div>
+        <div class="pub-image">
+            <img src="figures/projects/shift_happens2026.png" alt="DPE-Former framework for robust medical classification" loading="lazy">
+        </div>
+    </div>
+
+    <div class="pub-entry">
+        <div class="pub-text">
+            <div class="pub-title">AS-TIME: Time-Conditioned Multimodal Modeling of Aortic Stenosis Progression</div>
+            <div class="pub-authors">
+                Diane Kim, <strong>Minh Nguyen Nhat To</strong>, Victoria Wu, Teresa S. M. Tsang,
+                Christina Luong, Purang Abolmaesumi
+            </div>
+            <div class="pub-venue">Medical Image Computing and Computer Assisted Intervention (MICCAI), 2026</div>
+            <div class="pub-meta">Accepted. Predicts patient-specific progression from baseline echocardiography and follow-up interval.</div>
+            <div class="pub-links">
+                <a href="files/as-time-miccai-2026.pdf" target="_blank">Paper</a>
+                <a href="https://github.com/DeepRCL/AS-TIME" target="_blank" rel="noopener">Code</a>
+            </div>
+        </div>
+        <div class="pub-image">
+            <img src="figures/projects/as_time2026.png" alt="AS-TIME multimodal architecture" loading="lazy">
+        </div>
+    </div>
 
     <!-- Publication 1 -->
     <div class="pub-entry">
@@ -670,7 +851,7 @@
             PhD in Electrical and Computer Engineering<br>
             <em>Graduate Support Initiative Awards, Machine Learning in CAI Award – Runner Up</em>
         </div>
-        <div class="item-right">2020 – 2025 (expected)</div>
+        <div class="item-right">2020 – 2026</div>
     </div>
 
     <div class="item">
@@ -698,6 +879,15 @@
 
     <div class="item">
         <div class="item-left">
+            <strong>Mila – Quebec AI Institute & McGill University</strong><br>
+            Postdoctoral Researcher<br>
+            <em>Privacy-preserving multimodal clinical reasoning, agentic RAG, and multi-agent image workflows.</em>
+        </div>
+        <div class="item-right">Dec 2025 – Present</div>
+    </div>
+
+    <div class="item">
+        <div class="item-left">
             <strong>Vector Institute, Canada</strong><br>
             Research Intern<br>
             <em>Project: Detecting distribution shift in medical imaging<br>
@@ -713,7 +903,7 @@
             <em>Project: AI for prostate cancer detection in ultrasound imaging<br>
                 Supervisors: Purang Abolmaesumi, Parvin Mousavi</em>
         </div>
-        <div class="item-right">2020 – Present</div>
+        <div class="item-right">2020 – Jan 2026</div>
     </div>
 
     <div class="item">
@@ -766,11 +956,11 @@
 <div class="section" id="skills">
     <h2><i class="fa-solid fa-gears section-icon"></i> Skills</h2>
 
-    <p><strong>Programming:</strong> Python, SQL, R, TypeScript, C, C++, C#</p>
-    <p><strong>Frameworks & Libraries:</strong> PyTorch, scikit-learn, Keras, NumPy, Pandas, SciPy, TensorFlow, Seaborn,
-        Matlab</p>
-    <p><strong>Toolbox & Platforms:</strong> Google Dataflow, AWS, Linux, vim, git, zsh, Jupyter, OpenCV</p>
+    <p><strong>Research:</strong> Multimodal LLMs, agentic RAG, medical imaging, robust ML, clinical outcome prediction</p>
+    <p><strong>Programming:</strong> Python, Matlab, C, C++, C#</p>
+    <p><strong>Frameworks & Libraries:</strong> PyTorch, Torch Geometric, Keras, NumPy, Pandas, scikit-learn, OpenCV</p>
 </div>
+</main>
 
 <script>
     let showingMore = false;
@@ -801,9 +991,19 @@
         } else {
             toggleIcon.className = 'fas fa-moon dark-toggle';
         }
+
+        toggleIcon.addEventListener('keydown', function (event) {
+            if (event.key === 'Enter' || event.key === ' ') {
+                event.preventDefault();
+                toggleDarkMode();
+            }
+        });
     });
 </script>
-</body>
-<img src="https://visitor-badge.laobi.icu/badge?page_id=minhto2802.github.io" alt="visitor badge"/>
+<footer>
+    <div>© 2026 Minh Nguyen Nhat To · Built for clarity, accessibility, and fast loading.</div>
+    <img src="https://visitor-badge.laobi.icu/badge?page_id=minhto2802.github.io" alt="Portfolio visitor count"/>
+</footer>
 
+</body>
 </html>

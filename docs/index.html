@@ -308,18 +308,67 @@
             height: auto;
             border-radius: 6px;
             box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
-            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            cursor: zoom-in;
+            transition: box-shadow 0.2s ease, opacity 0.2s ease;
         }
 
         .pub-image img:hover {
-            transform: scale(1.02);
             box-shadow: 0 4px 16px rgba(0, 0, 0, 0.16);
+            opacity: 0.92;
         }
 
-        @media (max-width: 768px) {
-            .pub-image img:hover {
-                transform: scale(1.2);
-            }
+        .image-lightbox {
+            box-sizing: border-box;
+            width: min(94vw, 1400px);
+            max-width: none;
+            height: min(92vh, 1000px);
+            max-height: none;
+            margin: auto;
+            padding: 3rem 1rem 1rem;
+            overflow: hidden;
+            background: transparent;
+            border: 0;
+        }
+
+        .image-lightbox::backdrop {
+            background: rgba(2, 6, 23, 0.88);
+            backdrop-filter: blur(6px);
+        }
+
+        .image-lightbox img {
+            display: block;
+            width: 100%;
+            height: calc(100% - 2.25rem);
+            object-fit: contain;
+            border-radius: 10px;
+            filter: drop-shadow(0 20px 45px rgba(0, 0, 0, 0.35));
+        }
+
+        .lightbox-caption {
+            margin: 0.65rem auto 0;
+            max-width: 900px;
+            color: #f8fafc;
+            font-size: 0.95rem;
+            text-align: center;
+        }
+
+        .lightbox-close {
+            position: absolute;
+            top: 0.25rem;
+            right: 0.75rem;
+            width: 42px;
+            height: 42px;
+            color: white;
+            background: rgba(15, 23, 42, 0.8);
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.6rem;
+            line-height: 1;
+        }
+
+        .lightbox-close:hover {
+            background: #0f766e;
         }
 
         .pub-title {
@@ -422,6 +471,12 @@
             .pub-image {
                 max-width: 100%;
                 min-width: 0;
+            }
+
+            .image-lightbox {
+                width: 100vw;
+                height: 100vh;
+                padding: 3.25rem 0.5rem 0.75rem;
             }
 
             .photo img {
@@ -962,6 +1017,12 @@
 </div>
 </main>
 
+<dialog id="image-lightbox" class="image-lightbox" aria-labelledby="lightbox-caption">
+    <button class="lightbox-close" type="button" aria-label="Close expanded image">&times;</button>
+    <img id="lightbox-image" src="" alt="">
+    <p id="lightbox-caption" class="lightbox-caption"></p>
+</dialog>
+
 <script>
     let showingMore = false;
 
@@ -985,6 +1046,43 @@
     document.addEventListener('DOMContentLoaded', function () {
         const savedTheme = localStorage.getItem('theme');
         const toggleIcon = document.getElementById('themeToggle');
+        const lightbox = document.getElementById('image-lightbox');
+        const lightboxImage = document.getElementById('lightbox-image');
+        const lightboxCaption = document.getElementById('lightbox-caption');
+        const lightboxClose = lightbox.querySelector('.lightbox-close');
+
+        function openLightbox(image) {
+            lightboxImage.src = image.currentSrc || image.src;
+            lightboxImage.alt = image.alt;
+            lightboxCaption.textContent = image.alt;
+            lightbox.showModal();
+        }
+
+        document.querySelectorAll('.pub-image img').forEach(function (image) {
+            image.tabIndex = 0;
+            image.setAttribute('role', 'button');
+            image.setAttribute('aria-label', 'Expand image: ' + image.alt);
+            image.addEventListener('click', function () {
+                openLightbox(image);
+            });
+            image.addEventListener('keydown', function (event) {
+                if (event.key === 'Enter' || event.key === ' ') {
+                    event.preventDefault();
+                    openLightbox(image);
+                }
+            });
+        });
+
+        lightboxClose.addEventListener('click', function () {
+            lightbox.close();
+        });
+
+        lightbox.addEventListener('click', function (event) {
+            if (event.target === lightbox) {
+                lightbox.close();
+            }
+        });
+
         if (savedTheme === 'dark') {
             document.body.classList.add('dark');
             toggleIcon.className = 'fas fa-sun dark-toggle';

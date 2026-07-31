@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="DPE-Former is a fairness-oriented framework for medical classification under hidden bias.">
+  <meta property="og:title" content="Shift Happens — DPE-Former for fair medical AI">
+  <meta property="og:description" content="A prototype ensemble and transformer aggregator for robust medical classification under hidden subpopulation shift.">
+  <meta property="og:image" content="../figures/projects/shift_happens2026.png">
+  <title>Shift Happens | DPE-Former</title>
+  <style>
+    :root { --ink:#10233f; --muted:#5d6b7e; --teal:#0f766e; --line:#dbe3eb; --paper:#fff; --wash:#f4f8fa; --gold:#d97706; }
+    * { box-sizing:border-box; }
+    body { margin:0; background:var(--wash); color:var(--ink); font:16px/1.7 Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    a { color:var(--teal); font-weight:700; text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    .wrap { width:min(1080px, calc(100% - 40px)); margin:auto; }
+    nav { border-bottom:1px solid var(--line); background:rgba(255,255,255,.92); backdrop-filter:blur(10px); }
+    nav .wrap { display:flex; justify-content:space-between; align-items:center; min-height:65px; gap:18px; }
+    .brand { color:var(--ink); font-weight:800; letter-spacing:-.02em; }
+    .back { font-size:.92rem; }
+    main { padding:54px 0 72px; }
+    .hero { display:grid; grid-template-columns:1.1fr .9fr; gap:48px; align-items:center; }
+    .eyebrow { color:var(--teal); font-size:.78rem; font-weight:800; letter-spacing:.14em; text-transform:uppercase; }
+    h1 { max-width:760px; margin:.5rem 0 1rem; font-size:clamp(2.25rem,5vw,4.25rem); line-height:1.03; letter-spacing:-.055em; }
+    .dek { max-width:700px; margin:0; color:var(--muted); font-size:1.18rem; }
+    .actions { display:flex; flex-wrap:wrap; gap:12px; margin-top:25px; }
+    .button { display:inline-flex; align-items:center; min-height:42px; padding:0 16px; border:1px solid var(--teal); border-radius:9px; }
+    .button.primary { background:var(--teal); color:#fff; }
+    .figure { overflow:hidden; border:1px solid var(--line); border-radius:18px; background:#fff; box-shadow:0 15px 35px rgba(15,35,63,.1); }
+    .figure img { display:block; width:100%; aspect-ratio:1.42; object-fit:cover; }
+    .figure figcaption { padding:11px 14px; color:var(--muted); font-size:.82rem; }
+    .content { display:grid; grid-template-columns:minmax(0,1fr) 260px; gap:55px; margin-top:68px; }
+    article { min-width:0; }
+    h2 { margin:0 0 13px; font-size:1.55rem; letter-spacing:-.025em; }
+    article section { margin-bottom:42px; }
+    .callout { padding:22px 24px; border-left:4px solid var(--gold); border-radius:0 12px 12px 0; background:#fffaf1; }
+    .steps { display:grid; gap:12px; counter-reset:step; padding:0; list-style:none; }
+    .steps li { position:relative; padding:17px 18px 17px 62px; border:1px solid var(--line); border-radius:12px; background:var(--paper); }
+    .steps li::before { counter-increment:step; content:counter(step); position:absolute; left:18px; top:18px; display:grid; width:28px; height:28px; place-items:center; border-radius:50%; background:#ccfbf1; color:#115e59; font-weight:800; }
+    aside { align-self:start; position:sticky; top:25px; padding:20px; border:1px solid var(--line); border-radius:14px; background:#fff; }
+    aside h2 { font-size:1rem; }
+    aside p { margin:.5rem 0; color:var(--muted); font-size:.91rem; }
+    .affiliations { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+    .affiliation { min-height:94px; padding:13px; border:1px solid var(--line); border-radius:12px; background:#fff; }
+    .mark { display:flex; width:32px; height:32px; align-items:center; justify-content:center; margin-bottom:8px; border-radius:8px; color:#fff; font-size:.76rem; font-weight:900; }
+    .ubc { background:#002145; } .queens { background:#a70f2d; } .vgh { background:#007f86; } .uoft { background:#002a5c; }
+    .affiliation strong { display:block; font-size:.9rem; line-height:1.25; }
+    .affiliation span { display:block; color:var(--muted); font-size:.75rem; line-height:1.35; }
+    footer { padding:30px 0 46px; border-top:1px solid var(--line); color:var(--muted); font-size:.88rem; }
+    @media (max-width:800px) { .hero,.content { grid-template-columns:1fr; gap:30px; } .content { margin-top:45px; } aside { position:static; } }
+    @media (max-width:480px) { .wrap { width:min(100% - 28px,1080px); } main { padding-top:34px; } .affiliations { grid-template-columns:1fr; } }
+  </style>
+</head>
+<body>
+  <nav><div class="wrap"><a class="brand" href="../index.html">Minh To</a><a class="back" href="../index.html#publications">← All publications</a></div></nav>
+  <main class="wrap">
+    <div class="hero">
+      <div>
+        <div class="eyebrow">IJCARS · 2026</div>
+        <h1>Shift Happens</h1>
+        <p class="dek">A fairness-oriented framework for medical classification under hidden bias.</p>
+        <div class="actions">
+          <a class="button primary" href="https://doi.org/10.1007/s11548-026-03624-0" target="_blank" rel="noopener">Read the paper ↗</a>
+          <a class="button" href="https://github.com/minhto2802/prototypical-ensemble-med" target="_blank" rel="noopener">View code ↗</a>
+        </div>
+      </div>
+      <figure class="figure"><img src="../figures/projects/shift_happens2026.png" alt="DPE-Former framework for robust medical classification"><figcaption>DPE-Former learns diverse prototype heads, then aggregates them with transformer attention.</figcaption></figure>
+    </div>
+
+    <div class="content">
+      <article>
+        <section>
+          <h2>Why this matters</h2>
+          <p>Medical AI systems can look reliable on average while performing unevenly for patients from particular hospitals, acquisition settings, or demographic groups. These failures can arise when a model learns shortcuts—such as site-specific image characteristics—that correlate with the label during training but do not reflect disease.</p>
+          <div class="callout">DPE-Former is designed for this common practical constraint: the groups that matter for fair performance may be hidden, unavailable, or too costly to annotate during model development.</div>
+        </section>
+        <section>
+          <h2>The idea</h2>
+          <ol class="steps">
+            <li><strong>Build a representation.</strong> A supervised encoder maps images or tabular records to feature embeddings.</li>
+            <li><strong>Explore diverse patterns.</strong> Multiple prototype classifiers are trained on balanced subsets, encouraging each head to capture a different decision pattern in the population.</li>
+            <li><strong>Aggregate adaptively.</strong> A transformer attends across the prototype predictions rather than relying on a fixed average, allowing the final model to emphasize complementary evidence.</li>
+          </ol>
+        </section>
+        <section>
+          <h2>Evaluation</h2>
+          <p>We evaluate DPE-Former across three distinct sources of hidden subpopulation shift: prostate ultrasound acquired at different clinical centers, dermoscopic skin-lesion images, and cardiac tabular records. Across these modalities, the method improves performance for underrepresented groups and produces more consistent results than the compared standard training approaches.</p>
+          <p>The goal is not to replace clinical validation. Fairness-oriented evaluation should accompany overall performance with subgroup-aware metrics, preserve patient-level splits, and be interpreted within the data-governance and clinical context of each study.</p>
+        </section>
+        <section>
+          <h2>Authors</h2>
+          <p>Minh Nguyen Nhat To, Diane Kim, Mohamed Harmanani, Paul F. R. Wilson, Fahimeh Fooladgar, Samira Sojoudi, Amoon Jamzad, Sherif Abdalla, Teresa Tsang, Christina Luong, Silvia Chang, Peter Black, Robert Siemens, Michael Leveridge, Rahul G. Krishnan, Parvin Mousavi, and Purang Abolmaesumi.</p>
+        </section>
+      </article>
+      <aside>
+        <h2>Paper</h2>
+        <p><strong>Shift Happens: A Fairness-Oriented Framework for Medical Classification under Hidden Bias</strong></p>
+        <p>International Journal of Computer Assisted Radiology and Surgery, 2026</p>
+        <p><a href="https://doi.org/10.1007/s11548-026-03624-0" target="_blank" rel="noopener">10.1007/s11548-026-03624-0 ↗</a></p>
+        <h2 style="margin-top:24px">Affiliations</h2>
+        <div class="affiliations">
+          <div class="affiliation"><div class="mark ubc">UBC</div><strong>University of British Columbia</strong><span>Vancouver, Canada</span></div>
+          <div class="affiliation"><div class="mark queens">QU</div><strong>Queen's University</strong><span>Kingston, Canada</span></div>
+          <div class="affiliation"><div class="mark vgh">VGH</div><strong>Vancouver General Hospital</strong><span>Vancouver, Canada</span></div>
+          <div class="affiliation"><div class="mark uoft">U of T</div><strong>University of Toronto</strong><span>Toronto, Canada</span></div>
+        </div>
+      </aside>
+    </div>
+  </main>
+  <footer><div class="wrap">Project page for DPE-Former. Institutional names and marks are the property of their respective organizations.</div></footer>
+</body>
+</html>

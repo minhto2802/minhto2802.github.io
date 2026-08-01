@@ -3,395 +3,1177 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Shift Happens introduces DPE-Former, a fairness-oriented framework for medical classification under hidden bias.">
-  <meta name="theme-color" content="#071c2f">
+  <meta name="description" content="Shift Happens introduces DPE-Former, a fairness-oriented framework that improves worst-group accuracy in medical classification without subgroup labels. International Journal of Computer Assisted Radiology and Surgery, 2026.">
+  <meta name="author" content="Minh Nguyen Nhat To">
+  <meta name="theme-color" content="#fdfcfa">
+  <meta name="citation_title" content="Shift happens: a fairness-oriented framework for medical classification under hidden bias">
+  <meta name="citation_journal_title" content="International Journal of Computer Assisted Radiology and Surgery">
+  <meta name="citation_volume" content="21">
+  <meta name="citation_issue" content="5">
+  <meta name="citation_firstpage" content="1025">
+  <meta name="citation_lastpage" content="1032">
+  <meta name="citation_publication_date" content="2026/05">
+  <meta name="citation_doi" content="10.1007/s11548-026-03624-0">
   <meta property="og:title" content="Shift Happens — DPE-Former for fair medical AI">
-  <meta property="og:description" content="Diverse prototypes and transformer attention for medical classification under hidden subpopulation shift.">
-  <meta property="og:image" content="../figures/projects/shift_happens2026.png">
+  <meta property="og:description" content="Diverse prototypes and transformer attention for medical classification under hidden subpopulation shift. IJCARS 2026.">
+  <meta property="og:image" content="https://minhto2802.github.io/figures/projects/shift_happens_og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Three-stage DPE-Former framework diagram: representation learning, prototype learning, ensemble aggregation.">
+  <meta property="og:url" content="https://minhto2802.github.io/posts/shift-happens.html">
   <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Minh To">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="canonical" href="https://minhto2802.github.io/posts/shift-happens.html">
   <link rel="icon" href="../figures/profiles/profile.jpeg" type="image/jpeg">
-  <title>Shift Happens | DPE-Former</title>
+  <title>Shift Happens · DPE-Former | Minh To</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap">
+
   <style>
     :root {
-      --navy: #071c2f;
-      --navy-2: #0d2b46;
-      --ink: #132336;
-      --muted: #607084;
-      --teal: #138a85;
-      --teal-soft: #d9f1ee;
-      --coral: #ef795f;
-      --cream: #f4f1ea;
-      --paper: #fff;
-      --line: #dce3e8;
-      --max: 1180px;
+      --paper:       #fdfcfa;
+      --paper-2:     #f7f3ea;
+      --wash:        #f4efe4;
+      --ink:         #1a1a18;
+      --text:        #2f2c27;
+      --muted:       #655e52;
+      --faint:       #6f6759;
+      --rule:        #ddd7cc;
+      --rule-mid:    #c3bbac;
+      --rule-strong: #1a1a18;
+      --accent:      #9c3b1e;
+      --accent-soft: #f0e3dc;
+
+      --display: "EB Garamond", Garamond, "Palatino Linotype", Palatino, Georgia, serif;
+      --text-face: "Source Serif 4", "Iowan Old Style", Charter, Georgia, "Times New Roman", serif;
+      --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+
+      --measure: 680px;
+      --wide: 1060px;
+      --margin-col: 128px;
+      --gutter: clamp(22px, 5vw, 56px);
+      --nav-h: 50px;
     }
 
-    * { box-sizing: border-box; }
-    html { scroll-behavior: smooth; }
+    *, *::before, *::after { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+    }
+
     body {
       margin: 0;
+      overflow-x: hidden;
+      background: var(--paper);
+      color: var(--text);
+      font-family: var(--text-face);
+      font-size: 19px;
+      font-optical-sizing: auto;
+      line-height: 1.62;
+      text-rendering: optimizeLegibility;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    img, svg { display: block; max-width: 100%; }
+    .plate img, .ablation-plate img { width: 100%; height: auto; }
+    a { color: inherit; }
+    :focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+    }
+
+    /* ---------- measures ---------- */
+    .measure { width: min(var(--measure), 100%); margin-inline: auto; padding-inline: var(--gutter); }
+    .wide    { width: min(var(--wide), 100%);    margin-inline: auto; padding-inline: var(--gutter); }
+
+    .sr-only {
+      position: absolute;
+      width: 1px; height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+    .skip-link {
+      position: absolute;
+      z-index: 60;
+      top: 10px; left: 10px;
+      padding: 9px 16px;
+      transform: translateY(-180%);
+      border: 1px solid var(--ink);
       background: var(--paper);
       color: var(--ink);
-      font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      font-size: 16px;
-      line-height: 1.7;
-      text-rendering: optimizeLegibility;
+      font-size: .85rem;
+      text-decoration: none;
     }
-    img { display: block; max-width: 100%; }
-    a { color: inherit; }
-    a:focus-visible, button:focus-visible { outline: 3px solid #66d5cc; outline-offset: 4px; }
-    .shell { width: min(var(--max), calc(100% - 48px)); margin-inline: auto; }
+    .skip-link:focus { transform: none; }
 
-    .topbar {
-      position: absolute;
-      z-index: 10;
-      top: 0;
-      left: 0;
-      width: 100%;
-      color: #fff;
+    /* ---------- shared small type ---------- */
+    .smallcaps {
+      font-family: var(--display);
+      font-size: .95rem;
+      font-variant-caps: all-small-caps;
+      font-weight: 500;
+      letter-spacing: .1em;
     }
-    .topbar .shell {
+    .label {
+      margin: 0;
+      color: var(--accent);
+      font-family: var(--display);
+      font-size: .82rem;
+      font-variant-caps: all-small-caps;
+      font-weight: 600;
+      letter-spacing: .16em;
+    }
+
+    /* ---------- masthead ---------- */
+    .masthead { border-bottom: 1px solid var(--rule); }
+    .masthead .wide {
       display: flex;
-      min-height: 76px;
+      min-height: 58px;
       align-items: center;
       justify-content: space-between;
-      border-bottom: 1px solid rgba(255,255,255,.18);
+      gap: 18px;
     }
-    .site-name { font-weight: 800; letter-spacing: -.02em; text-decoration: none; }
-    .back-link { color: #c9d9e7; font-size: .9rem; font-weight: 700; text-decoration: none; }
-    .back-link:hover { color: #fff; }
+    .masthead a { text-decoration: none; }
+    .masthead .name {
+      font-family: var(--display);
+      font-size: 1.06rem;
+      font-variant-caps: all-small-caps;
+      font-weight: 600;
+      letter-spacing: .13em;
+    }
+    .masthead .back {
+      color: var(--muted);
+      font-size: .84rem;
+      font-style: italic;
+    }
+    .masthead .back:hover { color: var(--accent); }
 
-    .hero {
-      position: relative;
-      overflow: hidden;
-      min-height: 720px;
-      padding: 150px 0 86px;
-      background: var(--navy);
-      color: #fff;
+    /* ---------- article head ---------- */
+    .article-head { padding: clamp(48px, 8vw, 92px) 0 0; text-align: center; }
+    .article-head .kicker {
+      margin: 0 0 clamp(24px, 4vw, 34px);
+      color: var(--muted);
+      font-family: var(--display);
+      font-size: .92rem;
+      font-variant-caps: all-small-caps;
+      letter-spacing: .2em;
     }
-    .hero::before {
-      position: absolute;
-      inset: 0;
-      background:
-        radial-gradient(circle at 83% 23%, rgba(19,138,133,.32), transparent 26%),
-        radial-gradient(circle at 74% 78%, rgba(239,121,95,.12), transparent 24%),
-        linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px);
-      background-size: auto, auto, 44px 44px, 44px 44px;
-      content: "";
-      mask-image: linear-gradient(to bottom, #000 20%, transparent 94%);
-    }
-    .hero-grid {
-      position: relative;
-      display: grid;
-      grid-template-columns: minmax(0, 1.12fr) minmax(330px, .68fr);
-      gap: clamp(52px, 7vw, 96px);
-      align-items: end;
-    }
-    .kicker {
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 26px;
-      color: #87ded7;
-      font-size: .75rem;
-      font-weight: 850;
-      letter-spacing: .16em;
-      text-transform: uppercase;
-    }
-    .kicker::before { width: 34px; height: 2px; background: var(--coral); content: ""; }
     h1 {
-      max-width: 760px;
       margin: 0;
-      font-family: Georgia, "Times New Roman", serif;
-      font-size: clamp(4.2rem, 10vw, 8.7rem);
+      color: var(--ink);
+      font-family: var(--display);
+      font-size: clamp(3.1rem, 8.5vw, 5.6rem);
       font-weight: 400;
-      letter-spacing: -.075em;
-      line-height: .82;
+      letter-spacing: -.015em;
+      line-height: 1.02;
+      text-wrap: balance;
     }
-    h1 span { display: block; color: #80d8d1; font-style: italic; }
-    .hero-copy {
-      max-width: 620px;
-      margin: 36px 0 0;
-      color: #d2dee8;
-      font-size: clamp(1.08rem, 1.7vw, 1.32rem);
-      line-height: 1.55;
+    .subtitle {
+      max-width: 30ch;
+      margin: clamp(16px, 2.5vw, 22px) auto 0;
+      color: var(--ink);
+      font-family: var(--display);
+      font-size: clamp(1.32rem, 2.6vw, 1.72rem);
+      font-style: italic;
+      font-weight: 400;
+      line-height: 1.28;
+      text-wrap: balance;
     }
-    .hero-side { padding-bottom: 8px; }
-    .journal {
-      margin-bottom: 26px;
-      padding-bottom: 25px;
-      border-bottom: 1px solid rgba(255,255,255,.19);
+
+    .rule-double {
+      margin: clamp(32px, 5vw, 46px) 0 clamp(24px, 3.5vw, 32px);
+      border-top: 3px solid var(--rule-strong);
+      border-bottom: 1px solid var(--rule-strong);
+      height: 5px;
     }
-    .journal strong { display: block; margin-bottom: 4px; color: #fff; font-size: .9rem; letter-spacing: .03em; }
-    .journal span { color: #9fb4c5; font-size: .87rem; }
-    .actions { display: flex; flex-wrap: wrap; gap: 11px; }
+    .rule-thin { margin: clamp(26px, 4vw, 36px) 0; border: 0; border-top: 1px solid var(--rule); }
+
+    .byline {
+      max-width: 62ch;
+      margin: 0 auto;
+      color: var(--ink);
+      font-size: 1.03rem;
+      line-height: 1.95;
+    }
+    .byline .lead { font-weight: 600; }
+    .byline sup {
+      color: var(--accent);
+      font-size: .66em;
+      vertical-align: .45em;
+    }
+    .affils {
+      max-width: 58ch;
+      margin: 18px auto 0;
+      padding: 0;
+      color: var(--muted);
+      font-size: .89rem;
+      line-height: 1.75;
+      list-style: none;
+    }
+    .affils li { display: block; }
+    .affils sup { color: var(--accent); font-size: .72em; vertical-align: .45em; }
+    .head-notes {
+      max-width: 62ch;
+      margin: 14px auto 0;
+      color: var(--faint);
+      font-size: .82rem;
+      font-style: italic;
+      line-height: 1.65;
+    }
+    .head-notes a { color: var(--muted); text-underline-offset: 3px; }
+    .head-notes a:hover { color: var(--accent); }
+
+    .pub-line {
+      max-width: 60ch;
+      margin: 0 auto;
+      color: var(--muted);
+      font-size: .92rem;
+      line-height: 1.7;
+    }
+    .pub-line b { color: var(--ink); font-weight: 600; }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 26px;
+    }
     .button {
       display: inline-flex;
-      min-height: 48px;
+      min-height: 42px;
+      align-items: center;
+      gap: 8px;
+      padding: 0 20px;
+      border: 1px solid var(--rule-mid);
+      background: transparent;
+      color: var(--ink);
+      font-family: var(--display);
+      font-size: 1rem;
+      font-variant-caps: all-small-caps;
+      font-weight: 500;
+      letter-spacing: .09em;
+      text-decoration: none;
+      transition: background .18s ease, border-color .18s ease, color .18s ease;
+    }
+    .button:hover { border-color: var(--ink); background: var(--wash); }
+    .button.primary { border-color: var(--accent); background: var(--accent); color: var(--paper); }
+    .button.primary:hover { border-color: #7d2e16; background: #7d2e16; }
+    .button .arrow { font-size: .8em; opacity: .7; }
+
+    /* ---------- abstract ---------- */
+    .abstract {
+      margin: clamp(40px, 6vw, 60px) auto 0;
+      padding: clamp(26px, 4vw, 36px) 0;
+      border-top: 1px solid var(--rule);
+      border-bottom: 1px solid var(--rule);
+      text-align: left;
+    }
+    .abstract > .label { text-align: center; margin-bottom: 22px; }
+    .abstract dl {
+      display: grid;
+      grid-template-columns: 108px minmax(0, 1fr);
+      gap: 0 18px;
+      margin: 0;
+    }
+    .abstract dt {
+      padding-top: .18em;
+      text-align: right;
+      color: var(--ink);
+      font-family: var(--display);
+      font-size: 1rem;
+      font-variant-caps: all-small-caps;
+      font-weight: 600;
+      letter-spacing: .08em;
+    }
+    .abstract dd { margin: 0 0 14px; font-size: .97rem; line-height: 1.62; }
+    .abstract dd:last-child { margin-bottom: 0; }
+
+    /* ---------- table of contents nav ---------- */
+    .toc {
+      position: sticky;
+      z-index: 20;
+      top: 0;
+      margin-top: clamp(40px, 6vw, 64px);
+      border-top: 1px solid var(--rule);
+      border-bottom: 1px solid var(--rule);
+      background: rgba(253,252,250,.94);
+      -webkit-backdrop-filter: blur(8px);
+      backdrop-filter: blur(8px);
+    }
+    .toc .wide {
+      display: flex;
+      min-height: var(--nav-h);
       align-items: center;
       justify-content: center;
-      padding: 0 19px;
-      border: 1px solid rgba(255,255,255,.36);
-      border-radius: 999px;
-      color: #fff;
-      font-size: .88rem;
-      font-weight: 800;
+      gap: clamp(16px, 3vw, 32px);
+      overflow-x: auto;
+      scrollbar-width: none;
+      -webkit-mask-image: linear-gradient(to right, transparent, #000 4%, #000 96%, transparent);
+      mask-image: linear-gradient(to right, transparent, #000 4%, #000 96%, transparent);
+    }
+    .toc .wide::-webkit-scrollbar { display: none; }
+    .toc a {
+      position: relative;
+      padding: 4px 0;
+      color: var(--muted);
+      font-family: var(--display);
+      font-size: .95rem;
+      font-variant-caps: all-small-caps;
+      letter-spacing: .11em;
       text-decoration: none;
-      transition: transform .2s ease, background .2s ease;
+      white-space: nowrap;
     }
-    .button:hover { transform: translateY(-2px); background: rgba(255,255,255,.08); }
-    .button.primary { border-color: #85ddd6; background: #85ddd6; color: var(--navy); }
-
-    .paper-nav {
-      position: sticky;
-      z-index: 8;
-      top: 0;
-      border-bottom: 1px solid var(--line);
-      background: rgba(255,255,255,.94);
-      backdrop-filter: blur(12px);
+    .toc a:hover { color: var(--accent); }
+    .toc a[aria-current="true"] { color: var(--ink); }
+    .toc a[aria-current="true"]::after {
+      position: absolute;
+      right: 0; bottom: 0; left: 0;
+      height: 1px;
+      background: var(--accent);
+      content: "";
     }
-    .paper-nav .shell { display: flex; min-height: 58px; align-items: center; gap: 30px; overflow-x: auto; }
-    .paper-nav a { color: var(--muted); font-size: .78rem; font-weight: 800; letter-spacing: .08em; text-decoration: none; text-transform: uppercase; white-space: nowrap; }
-    .paper-nav a:hover { color: var(--teal); }
 
-    .figure-wrap { padding: 82px 0 54px; background: var(--cream); }
-    .figure-heading { display: flex; align-items: end; justify-content: space-between; gap: 30px; margin-bottom: 26px; }
-    .figure-heading p { max-width: 440px; margin: 0; color: var(--muted); font-size: .91rem; }
-    .section-label { color: var(--teal); font-size: .74rem; font-weight: 850; letter-spacing: .15em; text-transform: uppercase; }
-    .figure-heading h2 { margin: 4px 0 0; font-family: Georgia, "Times New Roman", serif; font-size: clamp(2rem, 4vw, 3.6rem); font-weight: 400; letter-spacing: -.04em; line-height: 1.1; }
-    .framework {
-      overflow: hidden;
-      padding: clamp(10px, 2vw, 22px);
-      border: 1px solid #d6d1c7;
-      border-radius: 4px;
+    /* ---------- sections ---------- */
+    .section { padding: clamp(52px, 8vw, 86px) 0 0; scroll-margin-top: var(--nav-h); }
+    .section-title {
+      position: relative;
+      width: min(var(--measure), 100%);
+      margin: 0 auto clamp(22px, 3vw, 30px);
+      padding-inline: var(--gutter);
+    }
+    .section-title--wide { width: min(var(--wide), 100%); }
+    .section-title h2 {
+      margin: 0;
+      color: var(--ink);
+      font-family: var(--display);
+      font-size: clamp(1.9rem, 4vw, 2.6rem);
+      font-weight: 400;
+      letter-spacing: -.005em;
+      line-height: 1.14;
+      text-wrap: balance;
+    }
+    .numeral {
+      display: block;
+      margin-bottom: 8px;
+      color: var(--accent);
+      font-family: var(--display);
+      font-size: 1.5rem;
+      font-weight: 500;
+      letter-spacing: .06em;
+      line-height: 1;
+    }
+    @media (min-width: 1080px) {
+      .numeral {
+        position: absolute;
+        top: .12em; left: 0;
+        margin: 0;
+        width: var(--margin-col);
+        text-align: right;
+        transform: translateX(calc(-1 * var(--margin-col) + var(--gutter) - 22px));
+      }
+    }
+
+    .prose p { margin: 0 0 1.05em; }
+    .prose p:last-child { margin-bottom: 0; }
+    .prose strong { font-weight: 600; }
+    .lede::first-letter {
+      float: left;
+      margin: .06em .09em 0 0;
+      color: var(--ink);
+      font-family: var(--display);
+      font-size: 3.55em;
+      font-weight: 500;
+      line-height: .82;
+    }
+
+    .pullquote {
+      margin: clamp(30px, 4vw, 40px) 0;
+      padding: clamp(20px, 3vw, 26px) 0;
+      border-top: 1px solid var(--rule-mid);
+      border-bottom: 1px solid var(--rule-mid);
+      color: var(--ink);
+      font-family: var(--display);
+      font-size: clamp(1.28rem, 2.4vw, 1.55rem);
+      font-style: italic;
+      line-height: 1.36;
+      text-align: center;
+      text-wrap: pretty;
+    }
+
+    /* ---------- figures ---------- */
+    figure { margin: clamp(30px, 4vw, 44px) 0 0; }
+    .plate, .ablation-plate {
+      padding: clamp(8px, 1.4vw, 16px);
+      border: 1px solid var(--rule);
       background: #fff;
-      box-shadow: 0 28px 65px rgba(22,41,57,.12);
     }
-    .framework img { width: 100%; }
-    .caption { margin: 15px 0 0; color: #6d746f; font-size: .8rem; }
+    figcaption {
+      max-width: 74ch;
+      margin: 14px 0 0;
+      color: var(--muted);
+      font-size: .85rem;
+      line-height: 1.58;
+    }
+    figcaption .fignum {
+      color: var(--accent);
+      font-family: var(--display);
+      font-size: 1rem;
+      font-variant-caps: all-small-caps;
+      font-weight: 600;
+      letter-spacing: .1em;
+    }
+    .zoom-link {
+      color: var(--muted);
+      font-style: italic;
+      text-underline-offset: 3px;
+      white-space: nowrap;
+    }
+    .zoom-link:hover { color: var(--accent); }
 
-    .story { padding: 104px 0; }
-    .story-grid { display: grid; grid-template-columns: 250px minmax(0, 720px); gap: clamp(58px, 9vw, 128px); justify-content: center; }
-    .rail { align-self: start; position: sticky; top: 96px; }
-    .rail-stat { padding: 0 0 24px; border-bottom: 1px solid var(--line); }
-    .rail-stat + .rail-stat { padding-top: 24px; }
-    .rail-stat b { display: block; margin-bottom: 5px; color: var(--teal); font-family: Georgia, serif; font-size: 2.8rem; font-weight: 400; line-height: 1; }
-    .rail-stat span { color: var(--muted); font-size: .84rem; }
-    .prose section { padding-bottom: 72px; scroll-margin-top: 92px; }
-    .prose h2 { margin: 8px 0 24px; font-family: Georgia, "Times New Roman", serif; font-size: clamp(2.3rem, 4vw, 3.6rem); font-weight: 400; letter-spacing: -.045em; line-height: 1.05; }
-    .prose p { margin: 0 0 20px; color: #33475a; font-size: 1.05rem; }
-    .pullquote { margin: 36px 0; padding: 10px 0 10px 28px; border-left: 3px solid var(--coral); color: var(--navy-2); font-family: Georgia, serif; font-size: clamp(1.35rem, 2.4vw, 1.75rem); line-height: 1.38; }
+    /* ---------- numbered steps ---------- */
+    .steps { margin: clamp(26px, 3vw, 34px) 0 0; padding: 0; list-style: none; counter-reset: step; }
+    .steps li {
+      padding: 20px 0;
+      border-top: 1px solid var(--rule);
+      counter-increment: step;
+    }
+    .steps li:last-child { border-bottom: 1px solid var(--rule); }
+    .steps h3 {
+      margin: 0 0 6px;
+      color: var(--ink);
+      font-family: var(--display);
+      font-size: 1.24rem;
+      font-weight: 500;
+    }
+    .steps h3::before {
+      margin-right: .5em;
+      color: var(--accent);
+      content: counter(step, lower-roman) ".";
+      font-style: italic;
+    }
+    .steps p { margin: 0; color: var(--muted); font-size: .95rem; }
 
-    .steps { display: grid; gap: 2px; margin-top: 32px; }
-    .step { display: grid; grid-template-columns: 58px 1fr; gap: 18px; padding: 25px 0; border-top: 1px solid var(--line); }
-    .step:last-child { border-bottom: 1px solid var(--line); }
-    .step-number { color: var(--coral); font-family: Georgia, serif; font-size: 1.55rem; font-style: italic; }
-    .step h3 { margin: 0 0 6px; font-size: 1rem; }
-    .step p { margin: 0; color: var(--muted); font-size: .94rem; }
+    /* ---------- dataset cards ---------- */
+    .datasets {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0;
+      margin: clamp(26px, 3vw, 34px) 0 0;
+      padding: 0;
+      border-top: 1px solid var(--rule-mid);
+      border-bottom: 1px solid var(--rule-mid);
+      list-style: none;
+    }
+    .datasets li { padding: 20px 16px 20px 0; }
+    .datasets li + li { border-left: 1px solid var(--rule); padding-left: 16px; }
+    .datasets .kind {
+      display: block;
+      margin-bottom: 8px;
+      color: var(--accent);
+      font-family: var(--display);
+      font-size: .82rem;
+      font-variant-caps: all-small-caps;
+      font-weight: 600;
+      letter-spacing: .14em;
+    }
+    .datasets h3 {
+      margin: 0 0 8px;
+      color: var(--ink);
+      font-family: var(--display);
+      font-size: 1.3rem;
+      font-weight: 500;
+      line-height: 1.15;
+    }
+    .datasets p { margin: 0; color: var(--muted); font-size: .87rem; line-height: 1.5; }
+    .datasets .scale { margin-top: 10px; color: var(--ink); font-size: .84rem; font-style: italic; }
 
-    .domains { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 30px; }
-    .domain { min-height: 205px; padding: 22px; border: 1px solid var(--line); background: #fbfcfc; }
-    .domain .index { display: block; margin-bottom: 54px; color: var(--teal); font-size: .73rem; font-weight: 850; letter-spacing: .12em; }
-    .domain h3 { margin: 0 0 7px; font-family: Georgia, serif; font-size: 1.25rem; font-weight: 400; line-height: 1.15; }
-    .domain p { margin: 0; color: var(--muted); font-size: .8rem; line-height: 1.5; }
+    .note {
+      margin: clamp(28px, 4vw, 38px) 0 0;
+      padding: 20px 24px;
+      background: var(--wash);
+    }
+    .note .label { margin-bottom: 6px; }
+    .note p { margin: 0; font-size: .92rem; }
 
-    .note { margin-top: 32px; padding: 24px 26px; background: var(--teal-soft); }
-    .note strong { display: block; margin-bottom: 6px; color: #075f5b; font-size: .8rem; letter-spacing: .1em; text-transform: uppercase; }
-    .note p { margin: 0; color: #255b59; font-size: .92rem; }
+    /* ---------- booktabs table ---------- */
+    .metric-key {
+      max-width: 74ch;
+      margin: 0 0 clamp(22px, 3vw, 30px);
+      padding: 0;
+      color: var(--muted);
+      font-size: .89rem;
+      line-height: 1.7;
+      list-style: none;
+    }
+    .metric-key li { display: inline; }
+    .metric-key li::after { content: "  ·  "; color: var(--rule-mid); }
+    .metric-key li:last-child::after { content: ""; }
+    .metric-key b { color: var(--ink); font-family: var(--display); font-variant-caps: all-small-caps; font-size: 1.05rem; letter-spacing: .06em; }
 
-    .people { padding: 94px 0 100px; background: var(--navy); color: #fff; }
-    .people-head { display: grid; grid-template-columns: .7fr 1.3fr; gap: 50px; margin-bottom: 58px; }
-    .people h2 { margin: 5px 0 0; font-family: Georgia, serif; font-size: clamp(2.5rem, 5vw, 4.3rem); font-weight: 400; letter-spacing: -.05em; line-height: 1; }
-    .authors { margin: 0; color: #c7d5e0; font-size: .98rem; line-height: 1.9; }
-    .authors strong { color: #fff; }
-    .logo-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+    .table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .scroll-hint { display: none; margin: 0 0 10px; color: var(--faint); font-size: .82rem; font-style: italic; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: .92rem;
+      font-variant-numeric: tabular-nums lining-nums;
+    }
+    caption { padding: 0; text-align: left; }
+    thead tr:first-child th {
+      padding: 0 14px 6px;
+      color: var(--ink);
+      font-family: var(--display);
+      font-size: 1.02rem;
+      font-variant-caps: all-small-caps;
+      font-weight: 600;
+      letter-spacing: .1em;
+      text-align: center;
+      white-space: nowrap;
+    }
+    thead tr:first-child { border-top: 2px solid var(--rule-strong); }
+    thead tr:first-child th:first-child { padding-top: 10px; }
+    thead tr:first-child th.grp { padding-top: 10px; border-bottom: 1px solid var(--rule-mid); }
+    thead tr:last-child th {
+      padding: 8px 14px;
+      border-bottom: 1px solid var(--rule-strong);
+      color: var(--muted);
+      font-family: var(--display);
+      font-size: .95rem;
+      font-variant-caps: all-small-caps;
+      font-weight: 500;
+      letter-spacing: .1em;
+      white-space: nowrap;
+    }
+    thead tr:last-child th:first-child { text-align: left; }
+    tbody th {
+      padding: 9px 14px;
+      color: var(--ink);
+      font-weight: 400;
+      text-align: left;
+      white-space: nowrap;
+    }
+    tbody td { padding: 9px 14px; text-align: center; }
+    tbody tr.ours th, tbody tr.ours td { border-top: 1px solid var(--rule-strong); font-weight: 600; }
+    tbody tr.ours th { font-family: var(--display); font-size: 1.06rem; font-weight: 600; }
+    tbody tr:last-child th, tbody tr:last-child td { border-bottom: 2px solid var(--rule-strong); }
+    td.best { color: var(--accent); font-weight: 600; }
+    td.na { color: var(--faint); }
+    .table-note { max-width: 78ch; margin: 14px 0 0; color: var(--muted); font-size: .85rem; line-height: 1.58; }
+    .table-note .fignum { color: var(--accent); font-family: var(--display); font-size: 1rem; font-variant-caps: all-small-caps; font-weight: 600; letter-spacing: .1em; }
+
+    /* ---------- findings ---------- */
+    .findings { margin: clamp(34px, 5vw, 48px) 0 0; padding: 0; list-style: none; }
+    .findings li { padding: 18px 0; border-top: 1px solid var(--rule); }
+    .findings li:last-child { border-bottom: 1px solid var(--rule); }
+    .findings h3 {
+      margin: 0 0 5px;
+      color: var(--ink);
+      font-family: var(--display);
+      font-size: 1.2rem;
+      font-weight: 500;
+    }
+    .findings p { margin: 0; color: var(--muted); font-size: .93rem; }
+
+    .split {
+      display: grid;
+      grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+      gap: clamp(28px, 4vw, 52px);
+      align-items: start;
+      margin-top: clamp(34px, 5vw, 50px);
+    }
+    .split .findings { margin-top: 0; }
+
+    .limits { margin-top: clamp(38px, 5vw, 54px); padding-top: clamp(26px, 3vw, 34px); border-top: 1px solid var(--rule-mid); }
+    .limits h3 {
+      margin: 0 0 16px;
+      color: var(--ink);
+      font-family: var(--display);
+      font-size: 1.5rem;
+      font-style: italic;
+      font-weight: 400;
+    }
+    .limits ul { margin: 0; padding: 0; list-style: none; columns: 2; column-gap: 44px; }
+    .limits li { margin: 0 0 14px; color: var(--muted); font-size: .92rem; line-height: 1.55; break-inside: avoid; }
+
+    /* ---------- institutions ---------- */
+    .logos {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0;
+      margin: clamp(26px, 4vw, 36px) 0 0;
+      padding: 0;
+      border-top: 1px solid var(--rule-mid);
+      border-bottom: 1px solid var(--rule-mid);
+      list-style: none;
+    }
+    .logos li { display: flex; }
+    .logos li + li { border-left: 1px solid var(--rule); }
     .logo-card {
       display: flex;
-      min-height: 150px;
+      flex: 1;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 30px 22px;
-      border: 1px solid rgba(255,255,255,.14);
-      background: #fff;
+      gap: 16px;
+      min-height: 150px;
+      padding: 26px 18px 20px;
+      color: var(--muted);
+      text-align: center;
+      text-decoration: none;
+      transition: background .18s ease;
     }
-    .logo-card img { width: auto; max-width: 100%; max-height: 62px; object-fit: contain; }
-    .logo-card.queens img { max-height: 72px; }
-    .logo-card.vancouver img { max-height: 118px; }
-    .logo-card.utoronto img { max-height: 68px; }
-    .logo-caption { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 10px; }
-    .logo-caption span { color: #8fa6b9; font-size: .72rem; text-align: center; }
+    .logo-card:hover { background: var(--paper-2); }
+    .logo-card .mark { display: flex; flex: 1; min-height: 62px; align-items: center; justify-content: center; }
+    .logo-card img { width: auto; max-width: 100%; max-height: 54px; object-fit: contain; }
+    .logo-card.queens img { max-height: 60px; }
+    .logo-card.vancouver img { max-height: 92px; }
+    .logo-card.utoronto img { max-height: 56px; }
+    .logo-card .name { font-size: .8rem; font-style: italic; line-height: 1.4; }
 
-    .citation { padding: 86px 0; background: #f5f7f8; }
-    .citation-grid { display: grid; grid-template-columns: .7fr 1.3fr; gap: 50px; }
-    .citation h2 { margin: 5px 0 0; font-family: Georgia, serif; font-size: 2.6rem; font-weight: 400; letter-spacing: -.04em; }
-    pre { overflow-x: auto; margin: 0; padding: 24px; border: 1px solid var(--line); background: #fff; color: #304256; font: .8rem/1.65 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; white-space: pre-wrap; }
-    .sources { margin: 14px 0 0; color: var(--muted); font-size: .75rem; }
-    .sources a { color: var(--teal); }
-    footer { padding: 30px 0; border-top: 1px solid var(--line); color: var(--muted); font-size: .8rem; }
-    footer .shell { display: flex; justify-content: space-between; gap: 24px; }
-    footer a { color: var(--teal); font-weight: 800; text-decoration: none; }
+    .statements {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 4px 44px;
+      margin-top: clamp(30px, 4vw, 42px);
+    }
+    .statements .label { margin-bottom: 6px; }
+    .statements p { margin: 0 0 18px; color: var(--muted); font-size: .88rem; line-height: 1.58; }
 
+    /* ---------- citation ---------- */
+    .cite-text { max-width: 74ch; margin: 0 0 24px; font-size: .97rem; }
+    .cite-text a { color: var(--accent); text-underline-offset: 3px; }
+    .code-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 9px 8px 9px 0;
+      border-bottom: 1px solid var(--rule);
+    }
+    .copy-btn {
+      min-height: 32px;
+      padding: 0 14px;
+      border: 1px solid var(--rule-mid);
+      background: transparent;
+      color: var(--ink);
+      cursor: pointer;
+      font-family: var(--display);
+      font-size: .95rem;
+      font-variant-caps: all-small-caps;
+      letter-spacing: .09em;
+    }
+    .copy-btn:hover { background: var(--wash); }
+    pre {
+      overflow-x: auto;
+      margin: 0;
+      padding: 18px 0 4px;
+      color: var(--text);
+      font: .76rem/1.72 var(--mono);
+      tab-size: 2;
+    }
+    .attribution { max-width: 78ch; margin: 26px 0 0; padding-top: 20px; border-top: 1px solid var(--rule); color: var(--faint); font-size: .8rem; line-height: 1.6; }
+    .attribution a { color: var(--muted); text-underline-offset: 3px; }
+    .attribution a:hover { color: var(--accent); }
+
+    /* ---------- colophon ---------- */
+    footer { margin-top: clamp(56px, 8vw, 88px); padding: 22px 0 40px; border-top: 3px double var(--rule-mid); }
+    footer .wide {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px 24px;
+      color: var(--faint);
+      font-size: .82rem;
+      font-style: italic;
+    }
+    footer a { color: var(--muted); text-decoration: none; }
+    footer a:hover { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+
+    /* ---------- responsive ---------- */
     @media (max-width: 900px) {
-      .hero { min-height: auto; }
-      .hero-grid, .story-grid, .people-head, .citation-grid { grid-template-columns: 1fr; }
-      .hero-side { max-width: 560px; }
-      .story-grid { gap: 60px; }
-      .rail { position: static; display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
-      .rail-stat, .rail-stat + .rail-stat { padding: 0 0 16px; }
-      .domains { grid-template-columns: 1fr; }
-      .domain { min-height: 0; }
-      .domain .index { margin-bottom: 28px; }
-      .logo-grid, .logo-caption { grid-template-columns: repeat(2, 1fr); }
-      .logo-caption { display: none; }
+      .split { grid-template-columns: 1fr; }
+      .limits ul { columns: 1; }
+      .logos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .logos li:nth-child(3) { border-left: 0; }
+      .logos li:nth-child(n+3) { border-top: 1px solid var(--rule); }
+      .datasets { grid-template-columns: 1fr; }
+      .datasets li { padding: 20px 0; }
+      .datasets li + li { border-left: 0; border-top: 1px solid var(--rule); padding-left: 0; }
     }
-    @media (max-width: 600px) {
-      .shell { width: min(var(--max), calc(100% - 28px)); }
-      .hero { padding-top: 128px; }
-      h1 { font-size: clamp(3.8rem, 22vw, 6rem); }
-      .figure-heading { display: block; }
-      .figure-heading p { margin-top: 16px; }
-      .paper-nav .shell { gap: 20px; }
-      .rail { grid-template-columns: 1fr; }
-      .logo-grid { grid-template-columns: 1fr; }
-      .logo-card { min-height: 130px; }
-      footer .shell { display: block; }
+    @media (max-width: 760px) {
+      .scroll-hint { display: block; }
+    }
+    @media (max-width: 620px) {
+      body { font-size: 18px; }
+      .article-head { padding-top: 40px; }
+      .byline { line-height: 1.85; text-align: left; }
+      .affils, .head-notes, .pub-line { text-align: left; }
+      .logos { grid-template-columns: 1fr; }
+      .logos li + li { border-left: 0; border-top: 1px solid var(--rule); }
+      .logo-card { min-height: 128px; }
+      .abstract dl { grid-template-columns: minmax(0, 1fr); gap: 0; }
+      .abstract dt { padding-top: 0; margin: 0 0 2px; text-align: left; }
+      .code-head { flex-direction: column; align-items: flex-start; }
+    }
+
+    @media print {
+      .masthead, .toc, .actions, .copy-btn, .zoom-link { display: none !important; }
+      body { background: #fff; font-size: 10.5pt; }
+      .section { padding-top: 22pt; break-inside: avoid; }
+      figure, table, .note { break-inside: avoid; }
+      .limits ul { columns: 1; }
+      a { text-decoration: none; }
     }
   </style>
 </head>
 <body>
-  <header class="topbar">
-    <div class="shell">
-      <a class="site-name" href="../index.html">Minh To</a>
-      <a class="back-link" href="../index.html#publications">All publications &nbsp;↗</a>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="masthead">
+    <div class="wide">
+      <a class="name" href="../index.html">Minh To</a>
+      <a class="back" href="../index.html#publications">All publications</a>
     </div>
   </header>
 
-  <main>
-    <section class="hero" aria-labelledby="page-title">
-      <div class="shell hero-grid">
-        <div>
-          <div class="kicker">Fairness in medical AI</div>
-          <h1 id="page-title">Shift <span>happens.</span></h1>
-          <p class="hero-copy">DPE-Former learns diverse prototype classifiers, then uses transformer attention to combine them—improving consistency across hidden patient subpopulations without requiring group labels during training.</p>
-        </div>
-        <div class="hero-side">
-          <div class="journal">
-            <strong>International Journal of Computer Assisted Radiology and Surgery</strong>
-            <span>Research article · 2026</span>
-          </div>
+  <main id="main">
+    <article>
+      <header class="article-head">
+        <div class="measure">
+          <p class="kicker">Original Article · IJCARS · 2026</p>
+          <h1>Shift happens</h1>
+          <p class="subtitle">A fairness-oriented framework for medical classification under hidden bias</p>
+
+          <div class="rule-double" role="presentation"></div>
+
+          <p class="byline">
+            <span class="lead">Minh Nguyen Nhat To</span><sup>1,4,*</sup>,
+            Diane Kim<sup>1,†</sup>,
+            Mohamed Harmanani<sup>2,†</sup>,
+            Paul F. R. Wilson<sup>2,4</sup>,
+            Fahimeh Fooladgar<sup>1,4</sup>,
+            Samira Sojoudi<sup>1</sup>,
+            Amoon Jamzad<sup>2,4</sup>,
+            Sherif Abdalla<sup>1,3</sup>,
+            Teresa Tsang<sup>1,3</sup>,
+            Christina Luong<sup>1,3</sup>,
+            Silvia Chang<sup>1,3</sup>,
+            Peter Black<sup>1,3</sup>,
+            Robert Siemens<sup>2</sup>,
+            Michael Leveridge<sup>2</sup>,
+            Rahul G. Krishnan<sup>4</sup>,
+            Parvin Mousavi<sup>2,4,†</sup>,
+            Purang Abolmaesumi<sup>1,†</sup>
+          </p>
+
+          <ul class="affils">
+            <li><sup>1</sup> University of British Columbia, Vancouver</li>
+            <li><sup>2</sup> Queen's University, Kingston</li>
+            <li><sup>3</sup> Vancouver General Hospital, Vancouver</li>
+            <li><sup>4</sup> University of Toronto, Toronto</li>
+          </ul>
+
+          <p class="head-notes">
+            <span aria-hidden="true">*</span> Corresponding author — <a href="mailto:tnnhatminh@gmail.com">tnnhatminh@gmail.com</a>.
+            <span aria-hidden="true">†</span> Diane Kim, Mohamed Harmanani, Parvin Mousavi and Purang Abolmaesumi contributed equally to this work.
+          </p>
+
+          <hr class="rule-thin">
+
+          <p class="pub-line">
+            <b>International Journal of Computer Assisted Radiology and Surgery</b><br>
+            Volume 21, Issue 5, pages 1025–1032 · Published online 24 April 2026
+          </p>
+
           <div class="actions">
-            <a class="button primary" href="https://doi.org/10.1007/s11548-026-03624-0" target="_blank" rel="noopener">Read the paper ↗</a>
-            <a class="button" href="https://github.com/minhto2802/prototypical-ensemble-med" target="_blank" rel="noopener">Explore the code ↗</a>
+            <a class="button primary" href="https://doi.org/10.1007/s11548-026-03624-0" target="_blank" rel="noopener noreferrer">
+              Read the paper <span class="arrow" aria-hidden="true">↗</span><span class="sr-only">(opens in a new tab)</span>
+            </a>
+            <a class="button" href="https://github.com/minhto2802/prototypical-ensemble-med" target="_blank" rel="noopener noreferrer">
+              Code <span class="arrow" aria-hidden="true">↗</span><span class="sr-only">(opens in a new tab)</span>
+            </a>
+            <a class="button" href="#citation">Cite</a>
+          </div>
+
+          <section class="abstract" aria-labelledby="abstract-title">
+            <p class="label" id="abstract-title">Abstract</p>
+            <dl>
+              <dt>Purpose</dt>
+              <dd>Many medical AI models perform unevenly across patient groups because they learn shortcuts from biased data. These hidden biases make models less reliable and less fair in real-world use. This work aims to develop a system that remains accurate and fair across different patient subpopulations, even when those groups are not explicitly labeled.</dd>
+              <dt>Methods</dt>
+              <dd>We introduce DPE-Former, a model that combines prototype-based learning with transformer attention. The system trains several complementary classifiers on balanced subsets of data, each capturing different aspects of the population. A transformer module then learns how to combine its outputs in an adaptive way, helping the model make more balanced decisions across unseen or minority groups.</dd>
+              <dt>Results</dt>
+              <dd>Across diverse datasets, including prostate ultrasound, skin lesion images, and cardiac patient records, DPE-Former achieved higher accuracy on underrepresented groups and more consistent performance overall compared to standard training methods.</dd>
+              <dt>Conclusion</dt>
+              <dd>DPE-Former offers a simple yet effective approach to reduce hidden bias in medical AI. By improving fairness and reliability across both image and tabular data, it supports more equitable decision-making in clinical applications such as cancer diagnosis and cardiac care.</dd>
+            </dl>
+          </section>
+        </div>
+      </header>
+
+      <nav class="toc" aria-label="Sections of this article">
+        <div class="wide">
+          <a href="#framework">Framework</a>
+          <a href="#problem">Problem</a>
+          <a href="#method">Method</a>
+          <a href="#datasets">Data</a>
+          <a href="#results">Results</a>
+          <a href="#institutions">Institutions</a>
+          <a href="#citation">Citation</a>
+        </div>
+      </nav>
+
+      <section class="section" id="framework" aria-labelledby="framework-title">
+        <div class="section-title section-title--wide">
+          <h2 id="framework-title">From hidden bias to adaptive aggregation</h2>
+        </div>
+        <div class="wide">
+          <figure>
+            <div class="plate">
+              <picture>
+                <source type="image/webp" srcset="../figures/projects/shift_happens_framework.webp 1600w, ../figures/projects/shift_happens_framework-2x.webp 3200w" sizes="(max-width: 1060px) 100vw, 1004px">
+                <img src="../figures/projects/shift_happens_framework.png" width="1600" height="1096" decoding="async"
+                     alt="Three-stage DPE-Former diagram. Stage 1, representation learning: class-imbalanced prostate ultrasound and skin lesion training samples pass through a feature extractor, and per-group and per-class accuracy bar charts show uneven first-stage performance. Stage 2, prototype learning: class-balanced validation subsets train multiple prototypes per class, shown as separate feature-space embeddings. Stage 3, ensemble aggregation: a transformer encoder combines prototype predictions over the entire validation set, producing more even per-group and per-class accuracy.">
+              </picture>
+            </div>
+            <figcaption>
+              <span class="fignum">Figure 1.</span> Overview of DPE-Former. Three stages: supervised representation learning, diverse prototype discovery on class-balanced subsets, and attention-based aggregation over the full validation set. Subgroup annotations such as acquisition site are used only for evaluation; they are never required to train the prototype ensemble.
+              <a class="zoom-link" href="../figures/projects/shift_happens_framework.png" target="_blank" rel="noopener noreferrer">View full size ↗<span class="sr-only">(opens in a new tab)</span></a>
+            </figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="section" id="problem" aria-labelledby="problem-title">
+        <div class="section-title">
+          <span class="numeral" aria-hidden="true">I</span>
+          <h2 id="problem-title">Average accuracy can hide who a model leaves behind</h2>
+        </div>
+        <div class="measure prose">
+          <p class="lede">Medical classifiers learn from the environments in which data are collected. A model may associate a hospital's imaging style, a scanner setting, or a demographic pattern with disease, even when that cue carries no clinical meaning. Chest radiograph models have latched onto laterality markers; skin lesion classifiers have keyed on skin tone rather than the lesion itself.</p>
+          <p>These shortcuts are easy to miss because they do not show up in the headline number. Overall accuracy can stay high while performance collapses for one acquisition site or one patient subgroup — a failure mode the paper measures as the gap between the best and worst performing subgroups.</p>
+          <blockquote class="pullquote">The groups that matter for fair performance are often the same groups that are missing, incomplete, or too sensitive to use as training supervision.</blockquote>
+          <p>Methods that reweight data or learn invariant features can close these gaps, but they generally need explicit subgroup annotations that clinical datasets rarely carry, for reasons of privacy, governance, and cost. DPE-Former is designed around that constraint: it explores latent variation through multiple prototypes per class, then learns how those views should contribute to each prediction.</p>
+        </div>
+      </section>
+
+      <section class="section" id="method" aria-labelledby="method-title">
+        <div class="section-title">
+          <span class="numeral" aria-hidden="true">II</span>
+          <h2 id="method-title">Complementary experts, coordinated by attention</h2>
+        </div>
+        <div class="measure prose">
+          <p>DPE-Former extends Diverse Prototypical Ensembles with a learned aggregator. Where the original method averages prototype predictions uniformly, the transformer models how prototypes relate to one another and weights them per input.</p>
+          <ol class="steps">
+            <li>
+              <h3>Learn the representation</h3>
+              <p>An encoder is trained with empirical risk minimisation on data carrying no subgroup annotations. Its classifier head is then discarded and only the embedding is retained.</p>
+            </li>
+            <li>
+              <h3>Diversify the prototypes</h3>
+              <p>Multiple learnable prototypes per class are trained on class-balanced validation subsets, with a diversity regulariser that penalises alignment between prototypes of the same class so each explores a distinct region of the feature space.</p>
+            </li>
+            <li>
+              <h3>Aggregate with a transformer</h3>
+              <p>Prototype logits become tokens. A transformer encoder with a classification token attends across them, replacing a fixed ensemble average with an adaptive decision.</p>
+            </li>
+          </ol>
+        </div>
+      </section>
+
+      <section class="section" id="datasets" aria-labelledby="datasets-title">
+        <div class="section-title">
+          <span class="numeral" aria-hidden="true">III</span>
+          <h2 id="datasets-title">One framework, three kinds of clinical shift</h2>
+        </div>
+        <div class="measure prose">
+          <p>The study spans imaging and structured clinical data, with each dataset exposing a different source of hidden population imbalance. All splits are made by patient identifier, preserving class proportions, with no patient overlap between training, validation, and test sets.</p>
+          <ul class="datasets">
+            <li>
+              <span class="kind">Ultrasound</span>
+              <h3>Prostate cancer</h3>
+              <p>Benign and cancerous cases are unevenly distributed between two clinical centres, correlating acquisition site with the diagnostic label.</p>
+              <p class="scale">311 patients · 2 centres</p>
+            </li>
+            <li>
+              <span class="kind">Dermoscopy</span>
+              <h3>Skin lesions</h3>
+              <p>HAM10000 is strongly class-imbalanced, with wide intra-class variation in acquisition conditions and colour tone.</p>
+              <p class="scale">10,015 images · 7 classes</p>
+            </li>
+            <li>
+              <span class="kind">Tabular</span>
+              <h3>Cardiac treatment</h3>
+              <p>Treatment prediction for acute coronary syndrome, where the intervention class hides two latent subgroups of very different size.</p>
+              <p class="scale">1,571 patients · 2009–2019</p>
+            </li>
+          </ul>
+          <div class="note">
+            <p class="label">Clinical-use note</p>
+            <p>This is a research framework, not a medical device. Any clinical application would require independent external validation, governance review, and appropriate regulatory oversight.</p>
           </div>
         </div>
-      </div>
-    </section>
+      </section>
 
-    <nav class="paper-nav" aria-label="Article sections">
-      <div class="shell">
-        <a href="#problem">Problem</a>
-        <a href="#method">Method</a>
-        <a href="#evaluation">Evaluation</a>
-        <a href="#people">Authors & affiliations</a>
-        <a href="#citation">Citation</a>
-      </div>
-    </nav>
-
-    <section class="figure-wrap" aria-labelledby="framework-title">
-      <div class="shell">
-        <div class="figure-heading">
-          <div><div class="section-label">Framework</div><h2 id="framework-title">From hidden bias to adaptive aggregation.</h2></div>
-          <p>The published framework spans three stages: supervised representation learning, diverse prototype discovery, and attention-based aggregation.</p>
+      <section class="section" id="results" aria-labelledby="results-title">
+        <div class="section-title section-title--wide">
+          <span class="numeral" aria-hidden="true">IV</span>
+          <h2 id="results-title">Best worst-group accuracy on all three datasets</h2>
         </div>
-        <figure>
-          <div class="framework"><img src="../figures/projects/shift_happens2026.png" alt="DPE-Former framework showing feature extraction for prostate ultrasound and skin lesions, prototype learning on balanced subsets, and final transformer aggregation"></div>
-          <figcaption class="caption">DPE-Former overview from the paper. Subgroup annotations are reserved for evaluation and are not needed to train the prototype ensemble.</figcaption>
-        </figure>
-      </div>
-    </section>
+        <div class="wide">
+          <ul class="metric-key">
+            <li><b>ACC</b> overall accuracy</li>
+            <li><b>BA</b> balanced accuracy, averaged over classes</li>
+            <li><b>WGA</b> worst-group accuracy, the lowest-scoring subgroup</li>
+            <li>all values in per cent, averaged over three seeds</li>
+          </ul>
 
-    <section class="story">
-      <div class="shell story-grid">
-        <aside class="rail" aria-label="Study at a glance">
-          <div class="rail-stat"><b>3</b><span>clinical domains</span></div>
-          <div class="rail-stat"><b>3</b><span>learning stages</span></div>
-          <div class="rail-stat"><b>0</b><span>subgroup labels required for training</span></div>
-        </aside>
+          <p class="scroll-hint" aria-hidden="true">Scroll the table sideways to see all three datasets.</p>
+          <div class="table-scroll" tabindex="0" role="region" aria-labelledby="results-table-caption">
+            <table>
+              <caption class="sr-only" id="results-table-caption">Accuracy, balanced accuracy, and worst-group accuracy for six methods on the Prostate Ultrasound, HAM10000, and Cardiac Tabular datasets, in percent.</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Method</th>
+                  <th scope="colgroup" colspan="3" class="grp">Prostate ultrasound</th>
+                  <th scope="colgroup" colspan="3" class="grp">HAM10000</th>
+                  <th scope="colgroup" colspan="3" class="grp">Cardiac tabular</th>
+                </tr>
+                <tr>
+                  <th scope="col"><span class="sr-only">Method</span></th>
+                  <th scope="col">ACC</th><th scope="col">BA</th><th scope="col">WGA</th>
+                  <th scope="col">ACC</th><th scope="col">BA</th><th scope="col">WGA</th>
+                  <th scope="col">ACC</th><th scope="col">BA</th><th scope="col">WGA</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row">ERM</th>
+                  <td class="na">—<span class="sr-only">not reported</span></td><td class="na">—<span class="sr-only">not reported</span></td><td class="na">—<span class="sr-only">not reported</span></td>
+                  <td>78.4</td><td>80.1</td><td>66.7</td>
+                  <td>62.0</td><td>60.7</td><td>35.7</td>
+                </tr>
+                <tr>
+                  <th scope="row">MedSAM</th>
+                  <td class="best">75.4</td><td>66.1</td><td>38.1</td>
+                  <td class="na">—<span class="sr-only">not applicable</span></td><td class="na">—<span class="sr-only">not applicable</span></td><td class="na">—<span class="sr-only">not applicable</span></td>
+                  <td class="na">—<span class="sr-only">not applicable</span></td><td class="na">—<span class="sr-only">not applicable</span></td><td class="na">—<span class="sr-only">not applicable</span></td>
+                </tr>
+                <tr>
+                  <th scope="row">Cinepro</th>
+                  <td>74.5</td><td>64.3</td><td>38.1</td>
+                  <td class="na">—<span class="sr-only">not applicable</span></td><td class="na">—<span class="sr-only">not applicable</span></td><td class="na">—<span class="sr-only">not applicable</span></td>
+                  <td class="na">—<span class="sr-only">not applicable</span></td><td class="na">—<span class="sr-only">not applicable</span></td><td class="na">—<span class="sr-only">not applicable</span></td>
+                </tr>
+                <tr>
+                  <th scope="row">DFR</th>
+                  <td>66.7</td><td>63.8</td><td>50.3</td>
+                  <td>81.0</td><td class="best">84.0</td><td>72.5</td>
+                  <td>67.9</td><td>71.6</td><td>38.1</td>
+                </tr>
+                <tr>
+                  <th scope="row">DPE</th>
+                  <td>66.3</td><td>65.7</td><td>58.7</td>
+                  <td>80.4</td><td>83.5</td><td>75.3</td>
+                  <td>67.5</td><td>68.8</td><td>42.9</td>
+                </tr>
+                <tr class="ours">
+                  <th scope="row">DPE-Former</th>
+                  <td>66.1</td><td class="best">66.3</td><td class="best">60.2</td>
+                  <td class="best">82.9</td><td>83.6</td><td class="best">75.6</td>
+                  <td class="best">68.6</td><td class="best">73.1</td><td class="best">62.5</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="table-note"><span class="fignum">Table 1.</span> Best value in each column set in rust. Em dashes mark configurations that are not reported: MedSAM and Cinepro are ultrasound-specific, and ERM is not listed separately for prostate ultrasound because the MedSAM and Cinepro rows are themselves ERM classifiers trained on features from their respective encoders. On prostate ultrasound, DPE-Former reaches 60.2% worst-group accuracy against 38.1% for the strongest ultrasound-specific baselines, and 50.3% for DFR. On the cardiac tabular data it improves worst-group accuracy to 62.5% while also achieving the highest balanced accuracy, 73.1%.</p>
 
-        <article class="prose">
-          <section id="problem">
-            <div class="section-label">01 · The problem</div>
-            <h2>Average accuracy can hide who a model leaves behind.</h2>
-            <p>Medical classifiers can learn shortcuts from the environments in which data are collected. A model may associate a hospital's imaging style, a scanner setting, or a demographic pattern with disease—even when that cue is not clinically meaningful.</p>
-            <p>These shortcuts are easy to miss. Overall performance can remain high while accuracy drops sharply for a particular site or patient subgroup.</p>
-            <blockquote class="pullquote">The groups that matter for fair performance are often the same groups that are missing, incomplete, or too sensitive to use as training supervision.</blockquote>
-            <p>DPE-Former is designed around that practical constraint. It explores latent variation through multiple class prototypes, then learns how those different views should contribute to each final prediction.</p>
-          </section>
+          <div class="split">
+            <figure>
+              <div class="ablation-plate">
+                <picture>
+                  <source type="image/webp" srcset="../figures/projects/shift_happens_ablation.webp 1600w, ../figures/projects/shift_happens_ablation-2x.webp 1791w" sizes="(max-width: 900px) 100vw, 560px">
+                  <img src="../figures/projects/shift_happens_ablation.png" width="1600" height="780" loading="lazy" decoding="async"
+                       alt="Two-panel ablation figure on the prostate ultrasound dataset. Panel a: line plots of balanced accuracy and worst-group accuracy against the number of prototypes, both rising steeply up to around six prototypes and then plateauing. Panel b: bar charts comparing Voting, Bagging, Stacking, and the proposed aggregation, with the proposed method highest on both balanced and worst-group accuracy.">
+                </picture>
+              </div>
+              <figcaption>
+                <span class="fignum">Figure 2.</span> Ablations on prostate ultrasound. (a) Effect of the number of prototypes. (b) Comparison of aggregation strategies. Each experiment is repeated three times.
+                <a class="zoom-link" href="../figures/projects/shift_happens_ablation.png" target="_blank" rel="noopener noreferrer">View full size ↗<span class="sr-only">(opens in a new tab)</span></a>
+              </figcaption>
+            </figure>
 
-          <section id="method">
-            <div class="section-label">02 · The method</div>
-            <h2>Complementary experts, coordinated by attention.</h2>
-            <div class="steps">
-              <div class="step"><div class="step-number">i</div><div><h3>Learn the representation</h3><p>A supervised encoder maps each image or clinical record into a compact feature embedding.</p></div></div>
-              <div class="step"><div class="step-number">ii</div><div><h3>Diversify the prototypes</h3><p>Prototype heads are trained on balanced subsets and regularized to explore distinct regions of the feature space.</p></div></div>
-              <div class="step"><div class="step-number">iii</div><div><h3>Aggregate with a transformer</h3><p>Self-attention captures relationships between prototype predictions and replaces a fixed ensemble average with an adaptive decision.</p></div></div>
+            <ul class="findings">
+              <li>
+                <h3>Diversity helps, then saturates</h3>
+                <p>Balanced accuracy rises from about 64% with two prototypes to roughly 66% at around six, then holds steady out to fifty. Worst-group accuracy follows the same shape, climbing from roughly 53% to just above 60%. A moderate number of prototypes appears sufficient to cover the useful variation.</p>
+              </li>
+              <li>
+                <h3>Learned aggregation beats fixed rules</h3>
+                <p>Voting, bagging, and stacking reach roughly 58%, 60%, and 63% balanced accuracy, with worst-group accuracy below 50% in each case. The transformer aggregator reaches about 67% balanced and 61% worst-group accuracy in the same setting.</p>
+              </li>
+              <li>
+                <h3>Subgroup labels are not the deciding factor</h3>
+                <p>On the cardiac data, GroupDRO — which does see subgroup labels during training — records 66.5 ± 2.1% accuracy, 65.4 ± 2.5% balanced accuracy, and 47.6 ± 6.1% worst-group accuracy, below DPE-Former on all three despite the extra supervision.</p>
+              </li>
+            </ul>
+          </div>
+
+          <div class="limits">
+            <h3>What this work does not settle</h3>
+            <ul>
+              <li>Balanced and worst-group accuracy show whether accuracy is even across groups, but not which kinds of error occur within each group — a distinction with real clinical consequences.</li>
+              <li>The transformer models prototype interactions effectively, but its decisions remain hard to interpret; aligning attention with known subgroup features is left to future work.</li>
+              <li>Evaluation covers datasets with known subgroup variability. Larger, more heterogeneous cohorts with overlapping subgroup structure may behave differently.</li>
+              <li>The aggregator architecture was chosen for stable optimisation rather than exhaustive search, so the gain attributable to this specific instantiation is not isolated.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="institutions" aria-labelledby="institutions-title">
+        <div class="section-title section-title--wide">
+          <span class="numeral" aria-hidden="true">V</span>
+          <h2 id="institutions-title">Institutions and support</h2>
+        </div>
+        <div class="wide">
+          <ul class="logos">
+            <li>
+              <a class="logo-card" href="https://www.ubc.ca/" target="_blank" rel="noopener noreferrer">
+                <span class="mark"><img src="../figures/affiliations/ubc.svg" alt="University of British Columbia" loading="lazy"></span>
+                <span class="name">University of British Columbia<span class="sr-only"> (opens in a new tab)</span></span>
+              </a>
+            </li>
+            <li>
+              <a class="logo-card queens" href="https://www.queensu.ca/" target="_blank" rel="noopener noreferrer">
+                <span class="mark"><img src="../figures/affiliations/queens.svg" alt="Queen's University" loading="lazy"></span>
+                <span class="name">Queen's University<span class="sr-only"> (opens in a new tab)</span></span>
+              </a>
+            </li>
+            <li>
+              <a class="logo-card vancouver" href="https://www.vch.ca/en/location/vancouver-general-hospital" target="_blank" rel="noopener noreferrer">
+                <span class="mark"><img src="../figures/affiliations/vancouver-hospital.svg" alt="Vancouver Hospital" loading="lazy"></span>
+                <span class="name">Vancouver General Hospital<span class="sr-only"> (opens in a new tab)</span></span>
+              </a>
+            </li>
+            <li>
+              <a class="logo-card utoronto" href="https://www.utoronto.ca/" target="_blank" rel="noopener noreferrer">
+                <span class="mark"><img src="../figures/affiliations/utoronto.png" alt="University of Toronto" loading="lazy"></span>
+                <span class="name">University of Toronto<span class="sr-only"> (opens in a new tab)</span></span>
+              </a>
+            </li>
+          </ul>
+
+          <div class="statements">
+            <div>
+              <p class="label">Funding</p>
+              <p>Supported in part by the Canadian Institutes of Health Research (CIHR) and the Natural Sciences and Engineering Research Council of Canada (NSERC). Parvin Mousavi is supported by the CIFAR AI Chair and the Vector Institute.</p>
             </div>
-          </section>
-
-          <section id="evaluation">
-            <div class="section-label">03 · Evaluation</div>
-            <h2>One framework, three kinds of clinical shift.</h2>
-            <p>The study tests DPE-Former across imaging and structured clinical data, with each domain exposing a different source of hidden population imbalance.</p>
-            <div class="domains">
-              <div class="domain"><span class="index">01 / ULTRASOUND</span><h3>Prostate cancer</h3><p>Acquisition-site differences across clinical centres.</p></div>
-              <div class="domain"><span class="index">02 / DERMOSCOPY</span><h3>Skin lesions</h3><p>Visual, class, and demographic imbalance in HAM10000.</p></div>
-              <div class="domain"><span class="index">03 / TABULAR</span><h3>Cardiac treatment</h3><p>Latent treatment subgroups in structured clinical records.</p></div>
+            <div>
+              <p class="label">Data &amp; ethics</p>
+              <p>Approved by the Institutional Research Ethics Board at both participating sites; all patients provided informed consent. Data were provided by the Provincial Health Services Authority (PHSA) with appropriate ethical permissions.</p>
             </div>
-            <p style="margin-top:30px">Across the study settings, DPE-Former improves performance for underrepresented groups and produces more consistent subgroup behavior than the comparison methods considered in the paper.</p>
-            <div class="note"><strong>Clinical-use note</strong><p>This work is a research framework, not a medical device. Any clinical application requires independent external validation, governance review, and appropriate regulatory oversight.</p></div>
-          </section>
-        </article>
-      </div>
-    </section>
-
-    <section class="people" id="people" aria-labelledby="people-title">
-      <div class="shell">
-        <div class="people-head">
-          <div><div class="section-label" style="color:#85ddd6">Research team</div><h2 id="people-title">Authors & affiliations</h2></div>
-          <p class="authors"><strong>Minh Nguyen Nhat To</strong>, Diane Kim, Mohamed Harmanani, Paul F. R. Wilson, Fahimeh Fooladgar, Samira Sojoudi, Amoon Jamzad, Sherif Abdalla, Teresa Tsang, Christina Luong, Silvia Chang, Peter Black, Robert Siemens, Michael Leveridge, Rahul G. Krishnan, Parvin Mousavi, and Purang Abolmaesumi.</p>
+            <div>
+              <p class="label">Declarations</p>
+              <p>The authors declare no conflict of interest. The authors are responsible for all analyses, interpretations, and conclusions presented, which do not necessarily reflect the views of PHSA.</p>
+            </div>
+          </div>
         </div>
-        <div class="logo-grid" aria-label="Affiliated institutions">
-          <a class="logo-card" href="https://www.ubc.ca/" target="_blank" rel="noopener"><img src="../figures/affiliations/ubc.svg" alt="University of British Columbia"></a>
-          <a class="logo-card queens" href="https://www.queensu.ca/" target="_blank" rel="noopener"><img src="../figures/affiliations/queens.svg" alt="Queen's University"></a>
-          <a class="logo-card vancouver" href="https://www.vch.ca/en/location/vancouver-general-hospital" target="_blank" rel="noopener"><img src="../figures/affiliations/vancouver-hospital.svg" alt="Vancouver Hospital"></a>
-          <a class="logo-card utoronto" href="https://www.utoronto.ca/" target="_blank" rel="noopener"><img src="../figures/affiliations/utoronto.png" alt="University of Toronto"></a>
-        </div>
-        <div class="logo-caption" aria-hidden="true"><span>University of British Columbia</span><span>Queen's University</span><span>Vancouver General Hospital</span><span>University of Toronto</span></div>
-      </div>
-    </section>
+      </section>
 
-    <section class="citation" id="citation" aria-labelledby="citation-title">
-      <div class="shell citation-grid">
-        <div><div class="section-label">Reference</div><h2 id="citation-title">Cite this work</h2></div>
-        <div>
-<pre>@article{to2026shifthappens,
-  title   = {Shift Happens: A Fairness-Oriented Framework for
-             Medical Classification under Hidden Bias},
-  author  = {To, Minh Nguyen Nhat and Kim, Diane and Harmanani,
-             Mohamed and Wilson, Paul F. R. and others},
-  journal = {International Journal of Computer Assisted Radiology
-             and Surgery},
+      <section class="section" id="citation" aria-labelledby="citation-title">
+        <div class="section-title section-title--wide">
+          <span class="numeral" aria-hidden="true">VI</span>
+          <h2 id="citation-title">Cite this work</h2>
+        </div>
+        <div class="wide">
+          <p class="cite-text">To, M. N. N., Kim, D., Harmanani, M. et al. Shift happens: a fairness-oriented framework for medical classification under hidden bias. <i>Int J CARS</i> <b>21</b>, 1025–1032 (2026). <a href="https://doi.org/10.1007/s11548-026-03624-0" target="_blank" rel="noopener noreferrer">https://doi.org/10.1007/s11548-026-03624-0<span class="sr-only"> (opens in a new tab)</span></a></p>
+
+          <div class="code-head">
+            <span class="smallcaps">BibTeX</span>
+            <button class="copy-btn" type="button" data-copy="#bibtex">Copy<span class="sr-only"> BibTeX entry to clipboard</span></button>
+          </div>
+<pre id="bibtex">@article{to2026shifthappens,
+  title   = {Shift happens: a fairness-oriented framework for
+             medical classification under hidden bias},
+  author  = {To, Minh Nguyen Nhat and Kim, Diane and
+             Harmanani, Mohamed and Wilson, Paul F. R. and
+             Fooladgar, Fahimeh and Sojoudi, Samira and
+             Jamzad, Amoon and Abdalla, Sherif and
+             Tsang, Teresa and Luong, Christina and
+             Chang, Silvia and Black, Peter and
+             Siemens, Robert and Leveridge, Michael and
+             Krishnan, Rahul G. and Mousavi, Parvin and
+             Abolmaesumi, Purang},
+  journal = {International Journal of Computer Assisted
+             Radiology and Surgery},
+  volume  = {21},
+  number  = {5},
+  pages   = {1025--1032},
   year    = {2026},
   doi     = {10.1007/s11548-026-03624-0}
 }</pre>
-          <p class="sources">Authentic logo assets: <a href="https://commons.wikimedia.org/wiki/File:British_columbia_ca_univ_logo.svg">UBC</a>, <a href="https://commons.wikimedia.org/wiki/File:QueensU_Wordmark.svg">Queen's</a>, <a href="https://cdnlogo.com/logo/vancouver-hospital_14790.html">Vancouver Hospital</a>, and <a href="https://commons.wikimedia.org/wiki/File:UofT_Wordmark.png">University of Toronto</a>. Institutional marks remain the property of their respective organizations and are shown for identification only.</p>
+
+          <p class="attribution">Institutional wordmarks are reproduced without modification from
+            <a href="https://commons.wikimedia.org/wiki/File:British_columbia_ca_univ_logo.svg" target="_blank" rel="noopener noreferrer">UBC</a>,
+            <a href="https://commons.wikimedia.org/wiki/File:QueensU_Wordmark.svg" target="_blank" rel="noopener noreferrer">Queen's</a>,
+            <a href="https://cdnlogo.com/logo/vancouver-hospital_14790.html" target="_blank" rel="noopener noreferrer">Vancouver Hospital</a>, and
+            <a href="https://commons.wikimedia.org/wiki/File:UofT_Wordmark.png" target="_blank" rel="noopener noreferrer">University of Toronto</a>.
+            These marks remain the property of their respective organisations and appear here for identification only; their use does not imply endorsement.</p>
         </div>
-      </div>
-    </section>
+      </section>
+    </article>
   </main>
 
-  <footer><div class="shell"><span>Shift Happens · DPE-Former · 2026</span><a href="../index.html">minhto2802.github.io</a></div></footer>
+  <footer>
+    <div class="wide">
+      <span>Shift Happens · DPE-Former · Int J CARS 21, 1025–1032 (2026)</span>
+      <a href="../index.html">minhto2802.github.io</a>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      document.querySelectorAll('.copy-btn').forEach(function (btn) {
+        var target = document.querySelector(btn.dataset.copy);
+        if (!target || !navigator.clipboard) return;
+        btn.addEventListener('click', function () {
+          navigator.clipboard.writeText(target.textContent).then(function () {
+            var original = btn.firstChild.nodeValue;
+            btn.firstChild.nodeValue = 'Copied';
+            setTimeout(function () { btn.firstChild.nodeValue = original; }, 1800);
+          }).catch(function () { /* clipboard unavailable */ });
+        });
+      });
+
+      var links = Array.prototype.slice.call(document.querySelectorAll('.toc a'));
+      var sections = links
+        .map(function (link) { return document.querySelector(link.getAttribute('href')); })
+        .filter(Boolean);
+      if (!sections.length || !('IntersectionObserver' in window)) return;
+
+      var visible = new Set();
+      var observer = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) { visible.add(entry.target.id); }
+          else { visible.delete(entry.target.id); }
+        });
+        var current = sections.filter(function (s) { return visible.has(s.id); })[0];
+        links.forEach(function (link) {
+          if (current && link.getAttribute('href') === '#' + current.id) { link.setAttribute('aria-current', 'true'); }
+          else { link.removeAttribute('aria-current'); }
+        });
+      }, { rootMargin: '-20% 0px -65% 0px', threshold: 0 });
+
+      sections.forEach(function (section) { observer.observe(section); });
+    })();
+  </script>
 </body>
 </html>

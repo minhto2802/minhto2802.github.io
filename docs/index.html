@@ -348,6 +348,28 @@
             margin: 0;
         }
 
+        .news-more {
+            margin-top: 1rem;
+            padding: 0.45rem 1rem;
+            border: 1px solid var(--border-color);
+            border-radius: 999px;
+            background: var(--surface-color);
+            color: var(--link-color);
+            cursor: pointer;
+            font-family: inherit;
+            font-size: 0.86rem;
+            font-weight: 500;
+        }
+
+        .news-more:hover {
+            border-color: var(--link-color);
+            background: var(--accent-soft);
+        }
+
+        #older-news {
+            margin-top: 0.5rem;
+        }
+
         .news-body .tag {
             display: inline-block;
             margin-right: 0.5rem;
@@ -807,9 +829,59 @@
                 <a href="posts/shift-happens.html">Project page</a>.</p>
         </li>
         <li>
+            <span class="news-date">April 2026</span>
+            <p class="news-body"><span class="tag">Role</span>Joined ZE Power Engineering as a part-time machine learning
+                researcher, working on computer vision for the Genesis utility-pole inspection platform.</p>
+        </li>
+        <li>
             <span class="news-date">January 2026</span>
             <p class="news-body"><span class="tag">Milestone</span>Completed my PhD in Electrical and Computer Engineering at the
-                University of British Columbia, and joined Mila and McGill as a postdoctoral researcher.</p>
+                University of British Columbia.</p>
+        </li>
+        <li>
+            <span class="news-date">December 2025</span>
+            <p class="news-body"><span class="tag">Role</span>Joined Mila and McGill University, first as a graduate researcher
+                and subsequently as a postdoctoral researcher.</p>
+        </li>
+    </ul>
+
+    <button class="news-more" type="button" id="news-toggle" aria-expanded="false" aria-controls="older-news"
+            onclick="toggleNews()">Show earlier updates</button>
+
+    <ul class="news-list" id="older-news" hidden>
+        <li>
+            <span class="news-date">2025</span>
+            <p class="news-body"><span class="tag">Accepted</span><i>Diverse Prototypical Ensembles Improve Robustness to
+                Subpopulation Shift</i> was accepted at ICML 2025, which had a 26% acceptance rate.</p>
+        </li>
+        <li>
+            <span class="news-date">2024</span>
+            <p class="news-body"><span class="tag">Award</span><i>ProstNFound</i> was an early accept at MICCAI 2024, in the top
+                11% of submissions, and received the MICCAI Young Scientist Award.</p>
+        </li>
+        <li>
+            <span class="news-date">2024</span>
+            <p class="news-body"><span class="tag">Presented</span><i>LensePro</i>, on label-noise-tolerant prototype networks for
+                prostate ultrasound, presented at IPCAI 2024.</p>
+        </li>
+        <li>
+            <span class="news-date">2024</span>
+            <p class="news-body"><span class="tag">Role</span>Research intern at the Vector Institute, working on the detection of
+                distribution shift in medical imaging.</p>
+        </li>
+        <li>
+            <span class="news-date">2022</span>
+            <p class="news-body"><span class="tag">Award</span>Runner-up for the Machine Learning in CAI Award at IPCAI 2022.</p>
+        </li>
+        <li>
+            <span class="news-date">2022</span>
+            <p class="news-body"><span class="tag">Patent</span>United States patent application filed for a machine learning
+                method generating multiphase collateral images.</p>
+        </li>
+        <li>
+            <span class="news-date">2019</span>
+            <p class="news-body"><span class="tag">Milestone</span>Completed an MSc in Computer Science and Engineering at Sejong
+                University, South Korea.</p>
         </li>
     </ul>
 </div>
@@ -1213,6 +1285,15 @@
         showingMore = !showingMore;
         section.style.display = showingMore ? 'block' : 'none';
         icon.style.transform = showingMore ? 'rotate(180deg)' : 'rotate(0deg)';
+    }
+
+    function toggleNews() {
+        const list = document.getElementById('older-news');
+        const btn = document.getElementById('news-toggle');
+        const open = list.hidden;
+        list.hidden = !open;
+        btn.setAttribute('aria-expanded', String(open));
+        btn.textContent = open ? 'Hide earlier updates' : 'Show earlier updates';
     }
 
     function toggleDarkMode() {

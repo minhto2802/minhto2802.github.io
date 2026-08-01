@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Shift Happens introduces DPE-Former, a fairness-oriented framework that improves worst-group accuracy in medical classification without subgroup labels. International Journal of Computer Assisted Radiology and Surgery, 2026.">
+  <meta name="description" content="DPE-Former, a fairness-oriented framework for medical classification under hidden bias. Prototype ensembles with transformer aggregation, evaluated on prostate ultrasound, dermoscopy, and cardiac tabular data. International Journal of Computer Assisted Radiology and Surgery 21, 1025-1032 (2026).">
   <meta name="author" content="Minh Nguyen Nhat To">
   <meta name="theme-color" content="#fdfcfa">
   <meta name="citation_title" content="Shift happens: a fairness-oriented framework for medical classification under hidden bias">
@@ -14,8 +14,8 @@
   <meta name="citation_lastpage" content="1032">
   <meta name="citation_publication_date" content="2026/05">
   <meta name="citation_doi" content="10.1007/s11548-026-03624-0">
-  <meta property="og:title" content="Shift Happens — DPE-Former for fair medical AI">
-  <meta property="og:description" content="Diverse prototypes and transformer attention for medical classification under hidden subpopulation shift. IJCARS 2026.">
+  <meta property="og:title" content="Shift happens: a fairness-oriented framework for medical classification under hidden bias">
+  <meta property="og:description" content="DPE-Former: diverse prototype ensembles with transformer aggregation for subpopulation shift in medical classification. IJCARS 21, 1025-1032 (2026).">
   <meta property="og:image" content="https://minhto2802.github.io/figures/projects/shift_happens_og.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -390,20 +390,6 @@
       font-size: 3.55em;
       font-weight: 500;
       line-height: .82;
-    }
-
-    .pullquote {
-      margin: clamp(30px, 4vw, 40px) 0;
-      padding: clamp(20px, 3vw, 26px) 0;
-      border-top: 1px solid var(--rule-mid);
-      border-bottom: 1px solid var(--rule-mid);
-      color: var(--ink);
-      font-family: var(--display);
-      font-size: clamp(1.28rem, 2.4vw, 1.55rem);
-      font-style: italic;
-      line-height: 1.36;
-      text-align: center;
-      text-wrap: pretty;
     }
 
     /* ---------- figures ---------- */
@@ -781,7 +767,7 @@
           </ul>
 
           <p class="head-notes">
-            <span aria-hidden="true">*</span> Corresponding author — <a href="mailto:tnnhatminh@gmail.com">tnnhatminh@gmail.com</a>.
+            <span aria-hidden="true">*</span> Corresponding author: <a href="mailto:tnnhatminh@gmail.com">tnnhatminh@gmail.com</a>.
             <span aria-hidden="true">†</span> Diane Kim, Mohamed Harmanani, Parvin Mousavi and Purang Abolmaesumi contributed equally to this work.
           </p>
 
@@ -832,7 +818,7 @@
 
       <section class="section" id="framework" aria-labelledby="framework-title">
         <div class="section-title section-title--wide">
-          <h2 id="framework-title">From hidden bias to adaptive aggregation</h2>
+          <h2 id="framework-title">Framework overview</h2>
         </div>
         <div class="wide">
           <figure>
@@ -844,7 +830,7 @@
               </picture>
             </div>
             <figcaption>
-              <span class="fignum">Figure 1.</span> Overview of DPE-Former. Three stages: supervised representation learning, diverse prototype discovery on class-balanced subsets, and attention-based aggregation over the full validation set. Subgroup annotations such as acquisition site are used only for evaluation; they are never required to train the prototype ensemble.
+              <span class="fignum">Figure 1.</span> Overview of DPE-Former. Three stages: supervised representation learning, diverse prototype discovery on class-balanced subsets, and attention-based aggregation over the full validation set. Subgroup annotations such as acquisition site are used for evaluation only, and are not required to train the prototype ensemble.
               <a class="zoom-link" href="../figures/projects/shift_happens_framework.png" target="_blank" rel="noopener noreferrer">View full size ↗<span class="sr-only">(opens in a new tab)</span></a>
             </figcaption>
           </figure>
@@ -854,35 +840,34 @@
       <section class="section" id="problem" aria-labelledby="problem-title">
         <div class="section-title">
           <span class="numeral" aria-hidden="true">I</span>
-          <h2 id="problem-title">Average accuracy can hide who a model leaves behind</h2>
+          <h2 id="problem-title">Subpopulation shift in medical classification</h2>
         </div>
         <div class="measure prose">
-          <p class="lede">Medical classifiers learn from the environments in which data are collected. A model may associate a hospital's imaging style, a scanner setting, or a demographic pattern with disease, even when that cue carries no clinical meaning. Chest radiograph models have latched onto laterality markers; skin lesion classifiers have keyed on skin tone rather than the lesion itself.</p>
-          <p>These shortcuts are easy to miss because they do not show up in the headline number. Overall accuracy can stay high while performance collapses for one acquisition site or one patient subgroup — a failure mode the paper measures as the gap between the best and worst performing subgroups.</p>
-          <blockquote class="pullquote">The groups that matter for fair performance are often the same groups that are missing, incomplete, or too sensitive to use as training supervision.</blockquote>
-          <p>Methods that reweight data or learn invariant features can close these gaps, but they generally need explicit subgroup annotations that clinical datasets rarely carry, for reasons of privacy, governance, and cost. DPE-Former is designed around that constraint: it explores latent variation through multiple prototypes per class, then learns how those views should contribute to each prediction.</p>
+          <p class="lede">Deep learning has achieved expert-level accuracy in many areas of medical image analysis, yet models frequently fail to perform consistently across patient groups and acquisition settings. In this work, fairness denotes the ability of a model to maintain comparable performance across subpopulations, and bias denotes systematic performance gaps that arise when predictions depend on confounding or non-causal cues.</p>
+          <p>These disparities are often driven by subpopulation shift, in which the relationship between image features and diagnostic labels changes across hidden or unobserved groups. If most malignant cases in a training set originate from a single clinical site, a model may associate site-specific characteristics such as probe orientation, contrast settings, or patient demographics with malignancy. Chest X-ray models have been shown to associate laterality markers or portable machine artifacts with disease status, and skin lesion classifiers may depend on skin tone or background colour rather than on the lesion itself. When such a model is deployed in a different environment these associations may no longer hold, and the resulting degradation is visible not in overall accuracy but in a large gap between the best and worst performing subgroups.</p>
+          <p>Standard training by Empirical Risk Minimization (ERM) optimises average performance over the training distribution and therefore tends to exploit whichever correlations dominate the data. Existing corrections either reweight or resample the training data to minimise the worst-group loss, or learn representations that remain stable across domains. Both families generally require explicit subgroup annotations, which are rarely available in clinical practice because of privacy, governance, and cost constraints. DPE-Former is developed for that setting: it represents latent variation through multiple prototypes per class, and learns how those prototypes should contribute to each prediction without access to subgroup labels during training.</p>
         </div>
       </section>
 
       <section class="section" id="method" aria-labelledby="method-title">
         <div class="section-title">
           <span class="numeral" aria-hidden="true">II</span>
-          <h2 id="method-title">Complementary experts, coordinated by attention</h2>
+          <h2 id="method-title">Diverse prototypes with transformer aggregation</h2>
         </div>
         <div class="measure prose">
-          <p>DPE-Former extends Diverse Prototypical Ensembles with a learned aggregator. Where the original method averages prototype predictions uniformly, the transformer models how prototypes relate to one another and weights them per input.</p>
+          <p>Diverse Prototypical Ensembles (DPE) learn several prototypes per class and encourage them to specialise in different regions of the feature space, but combine prototype outputs by simple averaging, which limits the ability to model relationships among prototypes. DPE-Former replaces that averaging step with a transformer aggregator, which weights prototype predictions according to their interactions for a given input.</p>
           <ol class="steps">
             <li>
-              <h3>Learn the representation</h3>
-              <p>An encoder is trained with empirical risk minimisation on data carrying no subgroup annotations. Its classifier head is then discarded and only the embedding is retained.</p>
+              <h3>Representation learning</h3>
+              <p>A base encoder is trained under standard supervised learning on data carrying no subgroup annotations. The classifier head is then discarded and the feature embedding is retained.</p>
             </li>
             <li>
-              <h3>Diversify the prototypes</h3>
-              <p>Multiple learnable prototypes per class are trained on class-balanced validation subsets, with a diversity regulariser that penalises alignment between prototypes of the same class so each explores a distinct region of the feature space.</p>
+              <h3>Prototype diversification</h3>
+              <p>Multiple learnable prototypes per class are trained on class-balanced validation subsets. A diversity regulariser penalises alignment between prototypes of the same class, so that each prototype occupies a distinct region of the feature space.</p>
             </li>
             <li>
-              <h3>Aggregate with a transformer</h3>
-              <p>Prototype logits become tokens. A transformer encoder with a classification token attends across them, replacing a fixed ensemble average with an adaptive decision.</p>
+              <h3>Transformer aggregation</h3>
+              <p>Prototype logits are treated as tokens. A transformer encoder with a classification token attends across them, so that the contribution of each prototype is determined by the input rather than fixed in advance.</p>
             </li>
           </ol>
         </div>
@@ -891,27 +876,27 @@
       <section class="section" id="datasets" aria-labelledby="datasets-title">
         <div class="section-title">
           <span class="numeral" aria-hidden="true">III</span>
-          <h2 id="datasets-title">One framework, three kinds of clinical shift</h2>
+          <h2 id="datasets-title">Datasets and evaluation protocol</h2>
         </div>
         <div class="measure prose">
-          <p>The study spans imaging and structured clinical data, with each dataset exposing a different source of hidden population imbalance. All splits are made by patient identifier, preserving class proportions, with no patient overlap between training, validation, and test sets.</p>
+          <p>Three datasets were selected to reflect distinct modalities and distinct sources of subpopulation shift. All splits are made by patient identifier and preserve class proportions, with no patient overlap between the training, validation, and test sets.</p>
           <ul class="datasets">
             <li>
               <span class="kind">Ultrasound</span>
-              <h3>Prostate cancer</h3>
-              <p>Benign and cancerous cases are unevenly distributed between two clinical centres, correlating acquisition site with the diagnostic label.</p>
+              <h3>Prostate ultrasound</h3>
+              <p>Interventional imaging with strong acquisition-site variability. Benign and cancerous samples are unequally distributed between two hospitals, which creates a spurious correlation between site and label.</p>
               <p class="scale">311 patients · 2 centres</p>
             </li>
             <li>
               <span class="kind">Dermoscopy</span>
-              <h3>Skin lesions</h3>
-              <p>HAM10000 is strongly class-imbalanced, with wide intra-class variation in acquisition conditions and colour tone.</p>
+              <h3>HAM10000</h3>
+              <p>Dermoscopic images exhibiting both visual and demographic imbalance, with substantial intra-class variation in acquisition conditions and colour tone.</p>
               <p class="scale">10,015 images · 7 classes</p>
             </li>
             <li>
               <span class="kind">Tabular</span>
-              <h3>Cardiac treatment</h3>
-              <p>Treatment prediction for acute coronary syndrome, where the intervention class hides two latent subgroups of very different size.</p>
+              <h3>Cardiac tabular</h3>
+              <p>Structured clinical and echocardiographic variables for treatment prediction in acute coronary syndrome, in which the intervention class contains two latent subgroups of unequal size.</p>
               <p class="scale">1,571 patients · 2009–2019</p>
             </li>
           </ul>
@@ -925,14 +910,14 @@
       <section class="section" id="results" aria-labelledby="results-title">
         <div class="section-title section-title--wide">
           <span class="numeral" aria-hidden="true">IV</span>
-          <h2 id="results-title">Best worst-group accuracy on all three datasets</h2>
+          <h2 id="results-title">Results</h2>
         </div>
         <div class="wide">
           <ul class="metric-key">
             <li><b>ACC</b> overall accuracy</li>
             <li><b>BA</b> balanced accuracy, averaged over classes</li>
             <li><b>WGA</b> worst-group accuracy, the lowest-scoring subgroup</li>
-            <li>all values in per cent, averaged over three seeds</li>
+            <li>all values in per cent, averaged over three random seeds</li>
           </ul>
 
           <p class="scroll-hint" aria-hidden="true">Scroll the table sideways to see all three datasets.</p>
@@ -993,7 +978,7 @@
               </tbody>
             </table>
           </div>
-          <p class="table-note"><span class="fignum">Table 1.</span> Best value in each column set in rust. Em dashes mark configurations that are not reported: MedSAM and Cinepro are ultrasound-specific, and ERM is not listed separately for prostate ultrasound because the MedSAM and Cinepro rows are themselves ERM classifiers trained on features from their respective encoders. On prostate ultrasound, DPE-Former reaches 60.2% worst-group accuracy against 38.1% for the strongest ultrasound-specific baselines, and 50.3% for DFR. On the cardiac tabular data it improves worst-group accuracy to 62.5% while also achieving the highest balanced accuracy, 73.1%.</p>
+          <p class="table-note"><span class="fignum">Table 1.</span> The best value in each column is shown in colour. Em dashes mark configurations that are not reported: MedSAM and Cinepro are ultrasound-specific, and ERM is not listed separately for prostate ultrasound because the MedSAM and Cinepro rows are themselves ERM classifiers trained on features from their respective encoders. On prostate ultrasound DPE-Former obtains a worst-group accuracy of 60.2%, compared with 38.1% for MedSAM and Cinepro and 50.3% for DFR, while its overall accuracy of 66.1% is below the 75.4% of MedSAM. On the cardiac tabular data it obtains the highest balanced accuracy at 73.1% and the highest worst-group accuracy at 62.5%. All three datasets are class-imbalanced, so balanced and worst-group accuracy should be read alongside overall accuracy rather than in place of it.</p>
 
           <div class="split">
             <figure>
@@ -1012,27 +997,27 @@
 
             <ul class="findings">
               <li>
-                <h3>Diversity helps, then saturates</h3>
-                <p>Balanced accuracy rises from about 64% with two prototypes to roughly 66% at around six, then holds steady out to fifty. Worst-group accuracy follows the same shape, climbing from roughly 53% to just above 60%. A moderate number of prototypes appears sufficient to cover the useful variation.</p>
+                <h3>Effect of the number of prototypes</h3>
+                <p>On prostate ultrasound, balanced accuracy increases from approximately 64% with two prototypes to approximately 66% at around six prototypes, and remains at that level as the number increases to fifty. Worst-group accuracy follows a comparable trend, increasing from approximately 53% to slightly above 60%. These results suggest that a moderate number of prototypes is sufficient to represent the useful variation, and that further prototypes yield diminishing returns.</p>
               </li>
               <li>
-                <h3>Learned aggregation beats fixed rules</h3>
-                <p>Voting, bagging, and stacking reach roughly 58%, 60%, and 63% balanced accuracy, with worst-group accuracy below 50% in each case. The transformer aggregator reaches about 67% balanced and 61% worst-group accuracy in the same setting.</p>
+                <h3>Effect of the aggregation strategy</h3>
+                <p>Voting, bagging, and stacking obtain balanced accuracies of approximately 58%, 60%, and 63% respectively, with worst-group accuracy below 50% in each case. The transformer aggregator obtains approximately 67% balanced accuracy and 61% worst-group accuracy in the same setting, which suggests that weighting prototype outputs adaptively offers an advantage over uniform or heuristic aggregation.</p>
               </li>
               <li>
-                <h3>Subgroup labels are not the deciding factor</h3>
-                <p>On the cardiac data, GroupDRO — which does see subgroup labels during training — records 66.5 ± 2.1% accuracy, 65.4 ± 2.5% balanced accuracy, and 47.6 ± 6.1% worst-group accuracy, below DPE-Former on all three despite the extra supervision.</p>
+                <h3>Comparison with group-aware training</h3>
+                <p>GroupDRO, which has access to subgroup labels during training, obtains 66.5 ± 2.1% accuracy, 65.4 ± 2.5% balanced accuracy, and 47.6 ± 6.1% worst-group accuracy on the cardiac dataset. It improves worst-group accuracy over the baselines but does not reach DPE-Former on any of the three metrics, which indicates that access to subgroup labels alone does not guarantee improved robustness.</p>
               </li>
             </ul>
           </div>
 
           <div class="limits">
-            <h3>What this work does not settle</h3>
+            <h3>Limitations</h3>
             <ul>
-              <li>Balanced and worst-group accuracy show whether accuracy is even across groups, but not which kinds of error occur within each group — a distinction with real clinical consequences.</li>
-              <li>The transformer models prototype interactions effectively, but its decisions remain hard to interpret; aligning attention with known subgroup features is left to future work.</li>
-              <li>Evaluation covers datasets with known subgroup variability. Larger, more heterogeneous cohorts with overlapping subgroup structure may behave differently.</li>
-              <li>The aggregator architecture was chosen for stable optimisation rather than exhaustive search, so the gain attributable to this specific instantiation is not isolated.</li>
+              <li>Balanced and worst-group accuracy indicate whether accuracy is even across groups, but not which types of error occur within each group, and false positives and false negatives carry different clinical consequences.</li>
+              <li>Although the transformer models prototype interactions effectively, its interpretability remains limited, and visualising attention patterns or aligning them with known subgroup features is left to future work.</li>
+              <li>The evaluation covers datasets with known subgroup variability, and larger or more heterogeneous cohorts, particularly those in which subgroup structure is highly overlapping, may present additional difficulties.</li>
+              <li>The aggregator configuration was selected on the basis of stable optimisation and consistent validation behaviour rather than an exhaustive search over layers, heads, or token dimensions, so the gain attributable to the adaptive aggregation principle is not separated from that of this particular transformer instantiation.</li>
             </ul>
           </div>
         </div>
@@ -1091,7 +1076,7 @@
       <section class="section" id="citation" aria-labelledby="citation-title">
         <div class="section-title section-title--wide">
           <span class="numeral" aria-hidden="true">VI</span>
-          <h2 id="citation-title">Cite this work</h2>
+          <h2 id="citation-title">Citation</h2>
         </div>
         <div class="wide">
           <p class="cite-text">To, M. N. N., Kim, D., Harmanani, M. et al. Shift happens: a fairness-oriented framework for medical classification under hidden bias. <i>Int J CARS</i> <b>21</b>, 1025–1032 (2026). <a href="https://doi.org/10.1007/s11548-026-03624-0" target="_blank" rel="noopener noreferrer">https://doi.org/10.1007/s11548-026-03624-0<span class="sr-only"> (opens in a new tab)</span></a></p>

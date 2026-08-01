@@ -3,7 +3,10 @@
 <head>
     <meta property="og:title" content="Minh To | AI Researcher">
     <meta property="og:description" content="Postdoctoral researcher in multimodal AI, medical imaging, and robust machine learning.">
-    <meta property="og:image" content="figures/profiles/profile.jpeg">
+    <meta property="og:image" content="https://minhto2802.github.io/figures/profiles/profile.jpeg">
+    <meta property="og:image:alt" content="Minh Nguyen Nhat To">
+    <meta property="og:type" content="profile">
+    <meta name="twitter:card" content="summary">
     <meta property="og:url" content="https://minhto2802.github.io/">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -13,7 +16,6 @@
     <link rel="canonical" href="https://minhto2802.github.io/">
     <link rel="icon" href="figures/profiles/profile.jpeg" type="image/jpeg">
     <title>Minh (Nguyen Nhat) To</title>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 
     <!-- Google tag (gtag.js) -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-WSNWRFF4FC"></script>
@@ -39,6 +41,7 @@
             --link-hover: #115e59;
             --border-color: #e2e8f0;
             --accent-soft: #ccfbf1;
+            --btn-text: #ffffff;
         }
 
         body.dark {
@@ -51,6 +54,7 @@
             --link-hover: #99f6e4;
             --border-color: #273449;
             --accent-soft: #134e4a;
+            --btn-text: #042f2e;
         }
 
         html {
@@ -136,10 +140,40 @@
         }
 
         .dark-toggle {
-            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 34px;
+            height: 34px;
+            padding: 0;
             margin-left: 1rem;
+            border: 0;
+            border-radius: 8px;
+            background: none;
             color: var(--link-color);
-            font-size: 1.2rem;
+            cursor: pointer;
+        }
+
+        .dark-toggle:hover {
+            background-color: var(--accent-soft);
+        }
+
+        .dark-toggle svg {
+            width: 19px;
+            height: 19px;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 1.7;
+        }
+
+        .i-moon {
+            fill: currentColor;
+            stroke: none;
+        }
+
+        body:not(.dark) .i-sun,
+        body.dark .i-moon {
+            display: none;
         }
 
         .container {
@@ -223,20 +257,28 @@
             margin-top: 1.5rem;
         }
 
+        .icons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
         .icons a {
-            margin-right: 10px;
-            color: var(--heading-color);
-            font-size: 1.25rem;
             display: inline-flex;
-            width: 40px;
-            height: 40px;
             align-items: center;
-            justify-content: center;
-            text-align: center;
+            min-height: 38px;
+            padding: 0 14px;
+            color: var(--heading-color);
+            font-size: 0.92rem;
+            font-weight: 500;
             background-color: var(--bg-color);
             border: 1px solid var(--border-color);
             border-radius: 10px;
-            transition: background-color 0.3s;
+            transition: background-color 0.3s, border-color 0.3s;
+        }
+
+        .icons a:hover {
+            border-color: var(--link-color);
         }
 
         .icons a:hover {
@@ -535,7 +577,7 @@
             align-items: center;
             gap: 8px;
             background-color: var(--link-color);
-            color: white;
+            color: var(--btn-text);
             padding: 0.4rem 0.8rem;
             border-radius: 6px;
             font-weight: 500;
@@ -551,7 +593,7 @@
 
         .cv-btn:hover {
             background-color: var(--link-hover);
-            color: white;
+            color: var(--btn-text);
             text-decoration: none;
         }
 
@@ -605,9 +647,18 @@
             <a href="#experience">Experience</a>
             <a href="#skills">Skills</a>
         </div>
-        <!--        <i class="fas fa-moon dark-toggle" onclick="toggleDarkMode()" title="Toggle dark mode"></i>-->
-        <i id="themeToggle" class="fas fa-moon dark-toggle" onclick="toggleDarkMode()" title="Toggle dark mode"
-           role="button" tabindex="0" aria-label="Toggle dark mode"></i>
+        <button id="themeToggle" class="dark-toggle" type="button" onclick="toggleDarkMode()"
+                title="Toggle dark mode" aria-label="Switch to dark mode">
+            <svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <path d="M20.5 14.6A8.5 8.5 0 0 1 9.4 3.5a8.5 8.5 0 1 0 11.1 11.1z"/>
+            </svg>
+            <svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <circle cx="12" cy="12" r="4.2"/>
+                <g stroke-linecap="round">
+                    <path d="M12 2.2v2.6M12 19.2v2.6M2.2 12h2.6M19.2 12h2.6M5.1 5.1l1.8 1.8M17.1 17.1l1.8 1.8M18.9 5.1l-1.8 1.8M6.9 17.1l-1.8 1.8"/>
+                </g>
+            </svg>
+        </button>
 
     </div>
 </nav>
@@ -634,21 +685,19 @@
         </p>
 
         <div class="icons">
-            <a href="mailto:tnnhatminh@gmail.com" title="Email" aria-label="Email"><i class="fas fa-envelope"></i></a>
-            <a href="https://scholar.google.ca/citations?user=-oSQmxwAAAAJ" title="Google Scholar"
-               aria-label="Google Scholar"><i
-                    class="fas fa-graduation-cap"></i></a>
-            <a href="https://github.com/minhto2802" title="GitHub" aria-label="GitHub"><i class="fab fa-github"></i></a>
-            <a href="https://www.linkedin.com/in/minhto2802/" title="LinkedIn" aria-label="LinkedIn"><i class="fab fa-linkedin"></i></a>
+            <a href="mailto:tnnhatminh@gmail.com">Email</a>
+            <a href="https://scholar.google.ca/citations?user=-oSQmxwAAAAJ" target="_blank" rel="noopener">Google Scholar</a>
+            <a href="https://github.com/minhto2802" target="_blank" rel="noopener">GitHub</a>
+            <a href="https://www.linkedin.com/in/minhto2802/" target="_blank" rel="noopener">LinkedIn</a>
         </div>
         <a class="cv-btn" href="files/minh_cv.pdf" download>
-            <i class="fa-solid fa-download" aria-hidden="true"></i> Download CV
+            Download CV
         </a>
     </div>
 </div>
 
 <div class="pub-section" id="publications">
-    <h2><i class="fa-solid fa-file-lines section-icon"></i> Publications</h2>
+    <h2>Publications</h2>
     <p><i>Selected peer-reviewed publications and accepted work.</i></p>
 
     <div class="pub-entry">
@@ -681,7 +730,7 @@
             <div class="pub-venue">Medical Image Computing and Computer Assisted Intervention (MICCAI), 2026</div>
             <div class="pub-meta">Accepted. Predicts patient-specific progression from baseline echocardiography and follow-up interval.</div>
             <div class="pub-links">
-                <a href="files/as-time-miccai-2026.pdf" target="_blank">Paper</a>
+                <a href="files/as-time-miccai-2026.pdf" target="_blank" rel="noopener">Paper</a>
                 <a href="https://github.com/DeepRCL/AS-TIME" target="_blank" rel="noopener">Code</a>
             </div>
         </div>
@@ -702,9 +751,9 @@
             <div class="pub-venue">International Conference on Machine Learning (ICML), 2025</div>
             <div class="pub-meta">Acceptance rate: 26%</div>
             <div class="pub-links">
-                <a href="https://arxiv.org/pdf/2505.23027" target="_blank">Paper</a>
-                <a href="https://minhto2802.github.io/dpe4subpop/" target="_blank">Summary</a>
-                <a href="https://github.com/minhto2802/dpe4subpop" target="_blank">Code</a>
+                <a href="https://arxiv.org/pdf/2505.23027" target="_blank" rel="noopener">Paper</a>
+                <a href="https://minhto2802.github.io/dpe4subpop/" target="_blank" rel="noopener">Summary</a>
+                <a href="https://github.com/minhto2802/dpe4subpop" target="_blank" rel="noopener">Code</a>
             </div>
         </div>
         <div class="pub-image">
@@ -725,9 +774,9 @@
             <div class="pub-meta">Presented at CVPR-VAND Workshop.</div>
             <div class="pub-links">
                 <a href="https://openaccess.thecvf.com/content/CVPR2024W/VAND/papers/Fooladgar_Manifold_DivideMix_A_Semi-Supervised_Contrastive_Learning_Framework_for_Severe_Label_CVPRW_2024_paper.pdf"
-                   target="_blank">Paper</a>
+                   target="_blank" rel="noopener">Paper</a>
                 <a href="https://openaccess.thecvf.com/content/CVPR2024W/VAND/supplemental/Fooladgar_Manifold_DivideMix_A_CVPRW_2024_supplemental.pdf"
-                   target="_blank">Supplementary</a>
+                   target="_blank" rel="noopener">Supplementary</a>
             </div>
         </div>
         <div class="pub-image">
@@ -749,7 +798,7 @@
                 (2024)
             </div>
             <div class="pub-links">
-                <a href="https://link.springer.com/article/10.1007/s11548-024-03104-3" target="_blank">Paper</a>
+                <a href="https://link.springer.com/article/10.1007/s11548-024-03104-3" target="_blank" rel="noopener">Paper</a>
             </div>
         </div>
         <div class="pub-image">
@@ -770,7 +819,7 @@
             <div class="pub-venue">MICCAI, Conference (2024)</div>
             <div class="pub-meta"> Early Accept (Top 11%); Received <i>"MICCAI Young Scientist Award"</i>.</div>
             <div class="pub-links">
-                <a href="https://link.springer.com/chapter/10.1007/978-3-031-72089-5_47" target="_blank">Paper</a>
+                <a href="https://link.springer.com/chapter/10.1007/978-3-031-72089-5_47" target="_blank" rel="noopener">Paper</a>
             </div>
         </div>
         <div class="pub-image">
@@ -792,7 +841,7 @@
     <!--                (2024)-->
     <!--            </div>-->
     <!--            <div class="pub-links">-->
-    <!--                <a href="https://link.springer.com/article/10.1007/s11548-025-03335-y" target="_blank">Paper</a>-->
+    <!--                <a href="https://link.springer.com/article/10.1007/s11548-025-03335-y" target="_blank" rel="noopener">Paper</a>-->
     <!--            </div>-->
     <!--        </div>-->
     <!--        <div class="pub-image">-->
@@ -814,7 +863,7 @@
             <div class="pub-meta">Oral Presentation at IPCAI 2022.</div>
 
             <div class="pub-links">
-                <a href="https://link.springer.com/article/10.1007/s11548-022-02606-2" target="_blank">Paper</a>
+                <a href="https://link.springer.com/article/10.1007/s11548-022-02606-2" target="_blank" rel="noopener">Paper</a>
             </div>
         </div>
         <div class="pub-image">
@@ -835,7 +884,7 @@
             <div class="pub-venue">MICCAI, Conference (2020)</div>
             <div class="pub-meta">Acceptance rate: 30%; <i>Oral Presentation</i></div>
             <div class="pub-links">
-                <a href="https://link.springer.com/chapter/10.1007/978-3-030-59710-8_56" target="_blank">Paper</a>
+                <a href="https://link.springer.com/chapter/10.1007/978-3-030-59710-8_56" target="_blank" rel="noopener">Paper</a>
             </div>
         </div>
         <div class="pub-image">
@@ -862,7 +911,7 @@
                 </div>
                 <div class="pub-venue">IJCARS, Journal (2020)</div>
                 <div class="pub-links">
-                    <a href="https://link.springer.com/article/10.1007/s11548-019-02060-7" target="_blank">Paper</a>
+                    <a href="https://link.springer.com/article/10.1007/s11548-019-02060-7" target="_blank" rel="noopener">Paper</a>
                 </div>
             </div>
             <div class="pub-image">
@@ -880,7 +929,7 @@
                 <div class="pub-venue">Medical Image Analysis (MIA), Journal (2019)</div>
                 <div class="pub-links">
                     <a href="https://www.sciencedirect.com/science/article/pii/S1361841518307941"
-                       target="_blank">Paper</a>
+                       target="_blank" rel="noopener">Paper</a>
                 </div>
             </div>
             <div class="pub-image">
@@ -900,7 +949,7 @@
                 </div>
                 <div class="pub-venue">IJCARS, Journal (2018)</div>
                 <div class="pub-links">
-                    <a href="https://link.springer.com/article/10.1007/s11548-018-1841-4" target="_blank">Paper</a>
+                    <a href="https://link.springer.com/article/10.1007/s11548-018-1841-4" target="_blank" rel="noopener">Paper</a>
                 </div>
             </div>
             <div class="pub-image">
@@ -912,7 +961,7 @@
 </div>
 
 <div class="section" id="education">
-    <h2><i class="fa-solid fa-user-graduate section-icon"></i> Education</h2>
+    <h2>Education</h2>
 
     <div class="item">
         <div class="item-left">
@@ -944,7 +993,7 @@
 
 
 <div class="section" id="experience">
-    <h2><i class="fa-solid fa-briefcase section-icon"></i> Experience</h2>
+    <h2>Experience</h2>
 
     <div class="item">
         <div class="item-left">
@@ -1023,7 +1072,7 @@
 </div>
 
 <div class="section" id="skills">
-    <h2><i class="fa-solid fa-gears section-icon"></i> Skills</h2>
+    <h2>Skills</h2>
 
     <p><strong>Research:</strong> Multimodal LLMs, agentic RAG, medical imaging, robust ML, clinical outcome prediction</p>
     <p><strong>Programming:</strong> Python, Matlab, C, C++, C#</p>
@@ -1033,7 +1082,7 @@
 
 <dialog id="image-lightbox" class="image-lightbox" aria-labelledby="lightbox-caption">
     <button class="lightbox-close" type="button" aria-label="Close expanded image">&times;</button>
-    <img id="lightbox-image" src="" alt="">
+    <img id="lightbox-image" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="">
     <p id="lightbox-caption" class="lightbox-caption"></p>
 </dialog>
 
@@ -1054,7 +1103,7 @@
         body.classList.toggle('dark');
         const isDark = body.classList.contains('dark');
         localStorage.setItem('theme', isDark ? 'dark' : 'light');
-        toggleIcon.className = isDark ? 'fas fa-sun dark-toggle' : 'fas fa-moon dark-toggle';
+        toggleIcon.setAttribute('aria-label', isDark ? 'Switch to light mode' : 'Switch to dark mode');
     }
 
     document.addEventListener('DOMContentLoaded', function () {
@@ -1109,9 +1158,9 @@
 
         if (savedTheme === 'dark') {
             document.body.classList.add('dark');
-            toggleIcon.className = 'fas fa-sun dark-toggle';
+            toggleIcon.setAttribute('aria-label', 'Switch to light mode');
         } else {
-            toggleIcon.className = 'fas fa-moon dark-toggle';
+            toggleIcon.setAttribute('aria-label', 'Switch to dark mode');
         }
 
         toggleIcon.addEventListener('keydown', function (event) {
@@ -1124,7 +1173,6 @@
 </script>
 <footer>
     <div>© 2026 Minh Nguyen Nhat To · Built for clarity, accessibility, and fast loading.</div>
-    <img src="https://visitor-badge.laobi.icu/badge?page_id=minhto2802.github.io" alt="Portfolio visitor count"/>
 </footer>
 
 </body>

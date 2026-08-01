@@ -372,17 +372,35 @@
 
         .news-body .tag {
             display: inline-block;
-            margin-right: 0.5rem;
+            min-width: 5.6rem;
+            margin-right: 0.6rem;
             padding: 0.1rem 0.5rem;
             border-radius: 999px;
-            background: var(--accent-soft);
-            color: var(--link-hover);
+            background: var(--tag-bg, var(--accent-soft));
+            color: var(--tag-fg, var(--link-hover));
             font-size: 0.72rem;
             font-weight: 600;
             letter-spacing: 0.04em;
+            text-align: center;
             text-transform: uppercase;
             vertical-align: 0.08em;
         }
+
+        .tag-award     { --tag-bg: #fef3c7; --tag-fg: #92400e; }
+        .tag-accepted  { --tag-bg: #dcfce7; --tag-fg: #166534; }
+        .tag-published { --tag-bg: #ccfbf1; --tag-fg: #115e59; }
+        .tag-presented { --tag-bg: #f3e8ff; --tag-fg: #6b21a8; }
+        .tag-role      { --tag-bg: #e0e7ff; --tag-fg: #3730a3; }
+        .tag-patent    { --tag-bg: #ffe4e6; --tag-fg: #9f1239; }
+        .tag-milestone { --tag-bg: #e2e8f0; --tag-fg: #334155; }
+
+        body.dark .tag-award     { --tag-bg: #422006; --tag-fg: #fcd34d; }
+        body.dark .tag-accepted  { --tag-bg: #052e16; --tag-fg: #86efac; }
+        body.dark .tag-published { --tag-bg: #042f2e; --tag-fg: #5eead4; }
+        body.dark .tag-presented { --tag-bg: #3b0764; --tag-fg: #d8b4fe; }
+        body.dark .tag-role      { --tag-bg: #1e1b4b; --tag-fg: #a5b4fc; }
+        body.dark .tag-patent    { --tag-bg: #4c0519; --tag-fg: #fda4af; }
+        body.dark .tag-milestone { --tag-bg: #1e293b; --tag-fg: #cbd5e1; }
 
         @media (max-width: 640px) {
             .news-list li {
@@ -811,18 +829,18 @@
     <ul class="news-list">
         <li>
             <span class="news-date">July 2026</span>
-            <p class="news-body"><span class="tag">Award</span><i>Shift happens</i> was shortlisted for the Best Paper Award at
+            <p class="news-body"><span class="tag tag-award">Award</span><i>Shift happens</i> was shortlisted for the Best Paper Award at
                 <a href="https://sites.google.com/view/ipcai2026" target="_blank" rel="noopener">IPCAI 2026</a>
                 in Nagoya, one of twelve papers selected.</p>
         </li>
         <li>
             <span class="news-date">June 2026</span>
-            <p class="news-body"><span class="tag">Accepted</span><i>AS-TIME: Time-Conditioned Multimodal Modeling of Aortic Stenosis
+            <p class="news-body"><span class="tag tag-accepted">Accepted</span><i>AS-TIME: Time-Conditioned Multimodal Modeling of Aortic Stenosis
                 Progression</i> was accepted at MICCAI 2026.</p>
         </li>
         <li>
             <span class="news-date">April 2026</span>
-            <p class="news-body"><span class="tag">Published</span><i>Shift happens: a fairness-oriented framework for medical
+            <p class="news-body"><span class="tag tag-published">Published</span><i>Shift happens: a fairness-oriented framework for medical
                 classification under hidden bias</i> appeared in the
                 <a href="https://doi.org/10.1007/s11548-026-03624-0" target="_blank" rel="noopener">International Journal of
                 Computer Assisted Radiology and Surgery</a>.
@@ -830,17 +848,17 @@
         </li>
         <li>
             <span class="news-date">April 2026</span>
-            <p class="news-body"><span class="tag">Role</span>Joined ZE Power Engineering as a part-time machine learning
+            <p class="news-body"><span class="tag tag-role">Role</span>Joined ZE Power Engineering as a part-time machine learning
                 researcher, working on computer vision for the Genesis utility-pole inspection platform.</p>
         </li>
         <li>
             <span class="news-date">January 2026</span>
-            <p class="news-body"><span class="tag">Milestone</span>Completed my PhD in Electrical and Computer Engineering at the
+            <p class="news-body"><span class="tag tag-milestone">Milestone</span>Completed my PhD in Electrical and Computer Engineering at the
                 University of British Columbia.</p>
         </li>
         <li>
             <span class="news-date">December 2025</span>
-            <p class="news-body"><span class="tag">Role</span>Joined Mila and McGill University, first as a graduate researcher
+            <p class="news-body"><span class="tag tag-role">Role</span>Joined Mila and McGill University, first as a graduate researcher
                 and subsequently as a postdoctoral researcher.</p>
         </li>
     </ul>
@@ -851,36 +869,36 @@
     <ul class="news-list" id="older-news" hidden>
         <li>
             <span class="news-date">2025</span>
-            <p class="news-body"><span class="tag">Accepted</span><i>Diverse Prototypical Ensembles Improve Robustness to
+            <p class="news-body"><span class="tag tag-accepted">Accepted</span><i>Diverse Prototypical Ensembles Improve Robustness to
                 Subpopulation Shift</i> was accepted at ICML 2025, which had a 26% acceptance rate.</p>
         </li>
         <li>
             <span class="news-date">2024</span>
-            <p class="news-body"><span class="tag">Award</span><i>ProstNFound</i> was an early accept at MICCAI 2024, in the top
+            <p class="news-body"><span class="tag tag-award">Award</span><i>ProstNFound</i> was an early accept at MICCAI 2024, in the top
                 11% of submissions, and received the MICCAI Young Scientist Award.</p>
         </li>
         <li>
             <span class="news-date">2024</span>
-            <p class="news-body"><span class="tag">Presented</span><i>LensePro</i>, on label-noise-tolerant prototype networks for
+            <p class="news-body"><span class="tag tag-presented">Presented</span><i>LensePro</i>, on label-noise-tolerant prototype networks for
                 prostate ultrasound, presented at IPCAI 2024.</p>
         </li>
         <li>
             <span class="news-date">2024</span>
-            <p class="news-body"><span class="tag">Role</span>Research intern at the Vector Institute, working on the detection of
+            <p class="news-body"><span class="tag tag-role">Role</span>Research intern at the Vector Institute, working on the detection of
                 distribution shift in medical imaging.</p>
         </li>
         <li>
             <span class="news-date">2022</span>
-            <p class="news-body"><span class="tag">Award</span>Runner-up for the Machine Learning in CAI Award at IPCAI 2022.</p>
+            <p class="news-body"><span class="tag tag-award">Award</span>Runner-up for the Machine Learning in CAI Award at IPCAI 2022.</p>
         </li>
         <li>
             <span class="news-date">2022</span>
-            <p class="news-body"><span class="tag">Patent</span>United States patent application filed for a machine learning
+            <p class="news-body"><span class="tag tag-patent">Patent</span>United States patent application filed for a machine learning
                 method generating multiphase collateral images.</p>
         </li>
         <li>
             <span class="news-date">2019</span>
-            <p class="news-body"><span class="tag">Milestone</span>Completed an MSc in Computer Science and Engineering at Sejong
+            <p class="news-body"><span class="tag tag-milestone">Milestone</span>Completed an MSc in Computer Science and Engineering at Sejong
                 University, South Korea.</p>
         </li>
     </ul>

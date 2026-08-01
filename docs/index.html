@@ -318,6 +318,62 @@
             margin-top: 3rem;
         }
 
+        .news-list {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+        }
+
+        .news-list li {
+            display: flex;
+            gap: 1.25rem;
+            align-items: baseline;
+            padding: 0.85rem 0;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .news-list li:last-child {
+            border-bottom: 0;
+        }
+
+        .news-date {
+            flex: none;
+            width: 7.5rem;
+            color: var(--muted-color);
+            font-size: 0.85rem;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .news-body {
+            margin: 0;
+        }
+
+        .news-body .tag {
+            display: inline-block;
+            margin-right: 0.5rem;
+            padding: 0.1rem 0.5rem;
+            border-radius: 999px;
+            background: var(--accent-soft);
+            color: var(--link-hover);
+            font-size: 0.72rem;
+            font-weight: 600;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            vertical-align: 0.08em;
+        }
+
+        @media (max-width: 640px) {
+            .news-list li {
+                display: block;
+            }
+
+            .news-date {
+                display: block;
+                width: auto;
+                margin-bottom: 0.2rem;
+            }
+        }
+
         .pub-entry {
             display: flex;
             align-items: flex-start;
@@ -633,6 +689,36 @@
             animation: fadeIn 1s ease-out;
         }
     </style>
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "Person",
+      "name": "Minh Nguyen Nhat To",
+      "alternateName": "Minh To",
+      "url": "https://minhto2802.github.io/",
+      "image": "https://minhto2802.github.io/figures/profiles/profile.jpeg",
+      "jobTitle": "Postdoctoral Researcher",
+      "email": "mailto:tnnhatminh@gmail.com",
+      "affiliation": [
+        { "@type": "Organization", "name": "Mila \u2013 Quebec AI Institute" },
+        { "@type": "CollegeOrUniversity", "name": "McGill University" }
+      ],
+      "alumniOf": { "@type": "CollegeOrUniversity", "name": "University of British Columbia" },
+      "identifier": "https://orcid.org/0000-0003-4035-3313",
+      "sameAs": [
+        "https://orcid.org/0000-0003-4035-3313",
+        "https://scholar.google.ca/citations?user=-oSQmxwAAAAJ",
+        "https://github.com/minhto2802",
+        "https://www.linkedin.com/in/minhto2802/"
+      ],
+      "knowsAbout": [
+        "Medical image analysis",
+        "Multimodal machine learning",
+        "Robustness to distribution shift",
+        "Trustworthy artificial intelligence in healthcare"
+      ]
+    }
+    </script>
 </head>
 <body id="about">
 <a class="skip-link" href="#main-content">Skip to content</a>
@@ -642,6 +728,7 @@
         <div class="nav-name">Minh To</div>
         <div class="nav-links">
             <a href="#about">About</a>
+            <a href="#news">News</a>
             <a href="#publications">Publications</a>
             <a href="#education">Education</a>
             <a href="#experience">Experience</a>
@@ -689,11 +776,42 @@
             <a href="https://scholar.google.ca/citations?user=-oSQmxwAAAAJ" target="_blank" rel="noopener">Google Scholar</a>
             <a href="https://github.com/minhto2802" target="_blank" rel="noopener">GitHub</a>
             <a href="https://www.linkedin.com/in/minhto2802/" target="_blank" rel="noopener">LinkedIn</a>
+            <a href="https://orcid.org/0000-0003-4035-3313" target="_blank" rel="noopener">ORCID</a>
         </div>
         <a class="cv-btn" href="files/minh_cv.pdf" download>
             Download CV
         </a>
     </div>
+</div>
+
+<div class="pub-section" id="news">
+    <h2>News</h2>
+    <ul class="news-list">
+        <li>
+            <span class="news-date">July 2026</span>
+            <p class="news-body"><span class="tag">Award</span><i>Shift happens</i> was shortlisted for the Best Paper Award at
+                <a href="https://sites.google.com/view/ipcai2026" target="_blank" rel="noopener">IPCAI 2026</a>
+                in Nagoya, one of twelve papers selected.</p>
+        </li>
+        <li>
+            <span class="news-date">June 2026</span>
+            <p class="news-body"><span class="tag">Accepted</span><i>AS-TIME: Time-Conditioned Multimodal Modeling of Aortic Stenosis
+                Progression</i> was accepted at MICCAI 2026.</p>
+        </li>
+        <li>
+            <span class="news-date">April 2026</span>
+            <p class="news-body"><span class="tag">Published</span><i>Shift happens: a fairness-oriented framework for medical
+                classification under hidden bias</i> appeared in the
+                <a href="https://doi.org/10.1007/s11548-026-03624-0" target="_blank" rel="noopener">International Journal of
+                Computer Assisted Radiology and Surgery</a>.
+                <a href="posts/shift-happens.html">Project page</a>.</p>
+        </li>
+        <li>
+            <span class="news-date">January 2026</span>
+            <p class="news-body"><span class="tag">Milestone</span>Completed my PhD in Electrical and Computer Engineering at the
+                University of British Columbia, and joined Mila and McGill as a postdoctoral researcher.</p>
+        </li>
+    </ul>
 </div>
 
 <div class="pub-section" id="publications">
